@@ -3151,7 +3151,6 @@ function generateSingleCardHTML(c) {
     <div class="voucher-toolbar no-print">
       <div class="voucher-toolbar-title">
         <strong>Voucher Generator</strong>
-        <span class="v-badge-pill">Manual Bill</span>
       </div>
 
       <div class="voucher-actions">
@@ -3161,7 +3160,7 @@ function generateSingleCardHTML(c) {
         </label>
         <button type="button" onclick="addVoucherRow()">+ Item</button>
         <button type="button" onclick="resetVoucherForm()">Reset</button>
-        <button type="button" class="v-btn-primary" onclick="printVoucherOnly()">🖨️ Print / PDF</button>
+        <button type="button" class="v-btn-primary" onclick="printVoucherOnly()">🖨️ Print</button>
         <button type="button" onclick="closeVoucherModal()">Close</button>
       </div>
 
@@ -3268,11 +3267,11 @@ function generateSingleCardHTML(c) {
           </div>
           <div class="v-sum-row">
             <span>Discount:</span>
-            <input type="number" id="vDiscount" value="0" min="0" step="any" oninput="calcVoucherTotal()">
+            <input type="number" id="vDiscount" value=" " min="0" step="any" oninput="calcVoucherTotal()">
           </div>
           <div class="v-sum-row">
-            <span>Paid / Advance:</span>
-            <input type="number" id="vPaid" value="0" min="0" step="any" oninput="calcVoucherTotal()">
+            <span>Paid/dvance:</span>
+            <input type="number" id="vPaid" value=" " min="0" step="any" oninput="calcVoucherTotal()">
           </div>
           <div class="v-sum-row v-grand-row">
             <span>Balance Due:</span>
