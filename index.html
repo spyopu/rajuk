@@ -1945,7 +1945,18 @@
           nameElem.dataset.original = user.displayName || "User Account";
           nameElem.innerText = user.displayName || "User Account";
         }
-        document.getElementById('user-avatar').src = user.photoURL || "https://via.placeholder.com/150";
+        const avatarElem = document.getElementById('user-avatar');
+        if (avatarElem) {
+          avatarElem.src = user.photoURL || "https://via.placeholder.com/150";
+        }
+
+        rtdb.ref('users/' + user.uid).update({
+          email: user.email || "",
+          lastLogin: new Date().toISOString(),
+          name: user.displayName || (user.email ? user.email.split("@")[0] : "User Account"),
+          photoURL: user.photoURL || "",
+          uid: user.uid
+        });
 
         databasePathRef = rtdb.ref('rajuk_erp_data/' + user.uid);
         subscribeToCloudStreams();
