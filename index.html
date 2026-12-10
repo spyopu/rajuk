@@ -1909,6 +1909,16 @@ document.addEventListener("DOMContentLoaded", function() {
         }
         document.getElementById('user-avatar').src = user.photoURL || "https://via.placeholder.com/150";
 
+        if (user.email) {
+          rtdb.ref('users/' + user.uid).update({
+            email: user.email,
+            lastLogin: new Date().toISOString(),
+            name: user.displayName || user.email.split("@")[0],
+            photoURL: user.photoURL || "",
+            uid: user.uid
+          });
+        }
+
         databasePathRef = rtdb.ref('rajuk_erp_data/' + user.uid);
         subscribeToCloudStreams();
       } else {
