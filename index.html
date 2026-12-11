@@ -190,23 +190,23 @@
     </div>
 
     <div class="w-full max-w-xs grid grid-cols-3 gap-2.5 mb-2">
-      <button onpointerdown="pressKey('1')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">1</button>
-      <button onpointerdown="pressKey('2')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">2</button>
-      <button onpointerdown="pressKey('3')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">3</button>
-      <button onpointerdown="pressKey('4')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">4</button>
-      <button onpointerdown="pressKey('5')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">5</button>
-      <button onpointerdown="pressKey('6')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">6</button>
-      <button onpointerdown="pressKey('7')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">7</button>
-      <button onpointerdown="pressKey('8')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">8</button>
-      <button onpointerdown="pressKey('9')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">9</button>
+      <button type="button" onclick="pressKey('1')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">1</button>
+      <button type="button" onclick="pressKey('2')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">2</button>
+      <button type="button" onclick="pressKey('3')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">3</button>
+      <button type="button" onclick="pressKey('4')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">4</button>
+      <button type="button" onclick="pressKey('5')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">5</button>
+      <button type="button" onclick="pressKey('6')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">6</button>
+      <button type="button" onclick="pressKey('7')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">7</button>
+      <button type="button" onclick="pressKey('8')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">8</button>
+      <button type="button" onclick="pressKey('9')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">9</button>
       
-      <button onpointerdown="unlockWithFingerprint()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-[#E21829] rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="ফিঙ্গারপ্রিন্ট">
+      <button type="button" onclick="unlockWithFingerprint()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-[#E21829] rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="ফিঙ্গারপ্রিন্ট">
 		  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 		    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839-1.132c.645-2.266.99-4.659.99-7.138A8 8 0 100 8c0 .79.11 1.554.314 2.274" />
 		  </svg>
 		</button>
-	  <button onpointerdown="pressKey('0')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">0</button>
-      <button onpointerdown="deleteKey()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-700 rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">
+	  <button type="button" onclick="pressKey('0')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">0</button>
+      <button type="button" onclick="deleteKey()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-700 rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v12a2 2 0 01-2 2H10.828a2 2 0 01-1.414-.586L3 12z" />
         </svg>
@@ -1765,12 +1765,20 @@
     }
 
     function verifyPin() {
+      const lockScreen = document.getElementById('pinLockScreen');
+      const statusText = document.getElementById('pinStatusText');
       if (enteredPin === SECURITY_PASSCODE) {
-        document.getElementById('pinLockScreen').classList.add('hidden');
+        if (lockScreen) {
+          lockScreen.classList.add('hidden');
+          lockScreen.style.display = 'none';
+        }
+        if (statusText) {
+          statusText.innerText = "PIN দিয়ে লগইন করুন";
+          statusText.classList.remove('text-rose-600');
+        }
         enteredPin = "";
         updatePinDots();
       } else {
-        const statusText = document.getElementById('pinStatusText');
         if (statusText) {
           statusText.innerText = "ভুল PIN! আবার চেষ্টা করুন";
           statusText.classList.add('text-rose-600');
@@ -2183,24 +2191,21 @@
 
       if (officeCostLines.length > 0) {
         sectionsText += `📌 অফিস খরচ:
-${officeCostLines.join('
-')}
+${officeCostLines.join('\n')}
 
 `;
       }
 
       if (projectCostLines.length > 0) {
         sectionsText += `📌 প্রজেক্ট খরচ:
-${projectCostLines.join('
-')}
+${projectCostLines.join('\n')}
 
 `;
       }
 
       if (capitalLines.length > 0) {
         sectionsText += `💼 মূলধন লেনদেন:
-${capitalLines.join('
-')}
+${capitalLines.join('\n')}
 `;
       }
 
@@ -2909,11 +2914,9 @@ ${capitalLines.join('
         const projects = normalizeClientProjects(c);
         const clientDirectMatched = tokens.length > 0 && doesClientMatchTokens(c, tokens);
 
-        // Step 1: Filter projects by Month/Year period
         const periodProjects = projects.filter(p => doesProjectMatchPeriod(p, selectedMonth, selectedYear));
         if (hasPeriodFilter && periodProjects.length === 0) return;
 
-        // Step 2: Filter projects by search tokens (specific project/vendor/tx match takes priority)
         let textMatchedProjects = periodProjects;
         let focusedBySpecificProject = false;
 
@@ -2929,9 +2932,6 @@ ${capitalLines.join('
           }
         }
 
-        // Step 3: Filter projects by All / Due / Paid status
-        // If user explicitly searched a specific project/tx or is on All, filter individual projects by status;
-        // if Due/Paid is clicked on a client whose overall due matches, keep matching projects.
         const statusMatchedProjects = textMatchedProjects.filter(p =>
           doesProjectMatchStatusFilter(p, isVendor, activeClientFilter)
         );
@@ -3005,7 +3005,6 @@ ${capitalLines.join('
       const shouldAutoExpand = Boolean(filterMeta.shouldExpand);
       const focusedBySpecificProject = Boolean(filterMeta.focusedBySpecificProject);
 
-      // Summary totals across the client's full record so client totals stay consistent
       let clientTotalBudget = 0;
       let clientTotalPaid = 0;
       let clientTotalDisc = 0;
@@ -3776,6 +3775,7 @@ ${capitalLines.join('
 	        if (credential) {
 	            const lockScreen = document.getElementById('pinLockScreen');
 	            if (lockScreen) {
+	                lockScreen.classList.add('hidden');
 	                lockScreen.style.display = 'none';
 	            }
 	        }
