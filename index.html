@@ -55,10 +55,9 @@
       #pdf-report-container, #pdf-report-container * { visibility: visible; }
       #pdf-report-container { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; }
       #report-content-body { filter: none !important; pointer-events: auto !important; user-select: auto !important; }
-      .no-print, button, input[type="month"], select, nav, header, #pinLockScreen, #securityModal, #actionModal, #quickModal, #summaryModal, .fab-btn { display: none !important; }
+      .no-print, button, input[type="month"], select, nav, header, #pinLockScreen, #securityModal, #actionModal, #quickModal, #summaryModal, #projectActionModal, .fab-btn { display: none !important; }
     }
 	
-	/* ১. প্রিন্ট বাটনের পাশের ছোট সামারি বাটনের স্টাইল */
 	.btn-summary-mini {
 		display: inline-flex;
 		align-items: center;
@@ -80,12 +79,6 @@
 		color: #1e293b;
 	}
 
-	.btn-summary-mini i {
-		font-size: 14px;
-		color: #2563eb;
-	}
-
-	/* ২. ছোট ও প্রফেশনাল ফ্লোটিং প্লাস বাটন (হোমপেজে ফিক্সড) */
 	.fab-btn {
 		position: fixed;
 		bottom: 130px !important;
@@ -117,7 +110,6 @@
 		}
 	}
 	  
-	  /* ফুটার বা বটম নেভিগেশন একদম নিখুঁতভাবে উপরে তোলার জন্য */
 	footer, .bottom-nav {
 	  position: fixed;
 	  bottom: 0;
@@ -199,7 +191,6 @@
       <button onpointerdown="pressKey('8')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">8</button>
       <button onpointerdown="pressKey('9')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">9</button>
       
-      <!-- ফিঙ্গারপ্রিন্ট বাটন (খালি জায়গায় যুক্ত করা হলো) -->
       <button onpointerdown="unlockWithFingerprint()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-[#E21829] rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="ফিঙ্গারপ্রিন্ট">
 		  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 		    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839-1.132c.645-2.266.99-4.659.99-7.138A8 8 0 100 8c0 .79.11 1.554.314 2.274" />
@@ -254,9 +245,8 @@
         </div>
 
         <!-- Privacy Eye Toggle in Header -->
-        <button onclick="toggleGlobalPrivacyMode()" style="background: transparent !important; border: none !important;" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center cursor-pointer" title="গোপনীয়তা টগল">
+        <button onclick="toggleGlobalPrivacyMode()" style="background: transparent !important; border: none !important;" class="w-8 h-8 rounded-full hover:bg-slate-100 text-white hover:text-rose-100 transition-all flex items-center justify-center cursor-pointer" title="গোপনীয়তা টগল">
 		    <span id="header-eye-toggle-icon" class="flex items-center justify-center">
-		        <!-- খোলা চোখের SVG -->
 				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 				    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
 				    <circle cx="12" cy="12" r="3"></circle>
@@ -283,13 +273,11 @@
   <!-- MAIN CONTAINER -->
   <main class="max-w-7xl mx-auto w-full px-4 md:px-8 py-2 md:py-4 space-y-3 flex-1">
 	  
-   <!-- TAB 0: HOME VIEW (SEAMLESS & SMOOTH CONTENT SWITCHING CARD WITH RANDOM QUOTES) -->
+   <!-- TAB 0: HOME VIEW -->
 	<div id="tab-home-view" class="tab-content space-y-5 max-w-4xl mx-auto px-4 py-4 text-center md:text-left" style="font-family: 'Noto Sans Bengali', sans-serif !important;">
 	
-	    <!-- Google Font Import -->
 	    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 	
-	    <!-- Global Font & Layout Fix Style -->
 	    <style>
 	        #tab-home-view, #tab-home-view * {
 	            font-family: 'Noto Sans Bengali', sans-serif !important;
@@ -297,11 +285,11 @@
 	        }
 	    </style>
 	
-	    <!-- একক ডাইনামিক কার্ড (যেখানে একই উচ্চতায় কন্টেন্ট স্মুথলি বদলাবে) -->
+	    <!-- একক ডাইনামিক কার্ড -->
 	    <div id="main-dynamic-card" class="bg-gradient-to-br from-rose-50 via-white to-pink-50/60 border border-rose-200/80 rounded-3xl p-5 md:p-7 shadow-xs relative overflow-hidden transition-all duration-300 min-h-[140px] flex flex-col justify-center">
 	        <div class="absolute top-0 right-0 w-32 h-32 bg-rose-100/40 rounded-full blur-3xl pointer-events-none"></div>
 	        
-	        <!-- ১. গ্রিটিংস কন্টেন্ট (প্রথম ১০ সেকেন্ড থাকবে) -->
+	        <!-- ১. গ্রিটিংস কন্টেন্ট -->
 			<div id="greeting-content" class="relative z-10 flex flex-col items-center justify-center gap-4 transition-opacity duration-300 ease-in-out text-center">
 			    <div class="space-y-1.5 flex flex-col items-center justify-center text-center">
 			        <h1 id="greeting-salam" class="text-xl md:text-2xl font-bold text-slate-800 tracking-tight">আসসালামু আলাইকুম</h1>
@@ -310,7 +298,7 @@
 			    </div>
 			</div>
 	
-	        <!-- ২. কোট কন্টেন্ট (১০ সেকেন্ড পর একদম নিখুঁতভাবে স্থান নেবে) -->
+	        <!-- ২. কোট কন্টেন্ট -->
 	        <div id="quote-content" class="relative z-10 hidden opacity-0 transition-opacity duration-500 ease-in-out text-center py-2">
 	            <div class="flex flex-col items-center justify-center space-y-3">
 	                <span class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-rose-600 bg-rose-100/90 px-3.5 py-1 rounded-full border border-rose-200/80 shadow-2xs">
@@ -364,7 +352,6 @@
         }
     }
 
-    // ২০টি কোটের তালিকা
     const quotes = [
         "“মহান আল্লাহর পবিত্র নাম এবং তাঁর অন্তহীন বরকত নিয়ে আপনার আজকের নতুন ব্যবসায়িক দিনটি শুরু করুন, নিশ্চয়ই তিনি উত্তম রিজিকদাতা।”",
         "“সততা, বিশ্বস্ততা ও আমানতদারি হলো ব্যবসার সবচেয়ে বড় ও স্থায়ী পুঁজি, যা দুনিয়া ও আখেরাতে কখনো ফুরিয়ে যায় না।”",
@@ -392,7 +379,6 @@
     let charIndex = 0;
     const quoteElement = document.getElementById('islamic-quote');
 
-    // কোট অ্যারে এলোমেলো (Shuffle) করার ফাংশন
     function shuffleQuotes() {
         for (let i = quotes.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -428,7 +414,6 @@
 
     shuffleQuotes();
 
-    // ১০ সেকেন্ড পর গ্রিটিংস হাইড হয়ে কোট শুরু হবে
     function initCardTransition() {
         setTimeout(() => {
             const greetingContent = document.getElementById('greeting-content');
@@ -438,7 +423,6 @@
                 greetingContent.style.opacity = '0';
                 setTimeout(() => {
                     greetingContent.style.display = 'none';
-                    
                     quoteContent.style.display = 'block';
                     setTimeout(() => {
                         quoteContent.style.opacity = '1';
@@ -446,7 +430,7 @@
                     }, 20);
                 }, 250);
             }
-        }, 10000); // ১০ সেকেন্ড (10000 ms)
+        }, 10000);
     }
 
     if (document.readyState === 'loading') {
@@ -460,7 +444,7 @@
     }
 </script>
 
-    <!-- TAB 1: DEFAULT HOMEPAGE DASHBOARD & REPORTS -->
+    <!-- TAB 1: DASHBOARD & REPORTS (UNCHANGED) -->
     <div id="tab-dashboard-view" class="tab-content space-y-4 hidden">
 
       <div id="pdf-report-container" class="space-y-4">
@@ -471,41 +455,25 @@
 			</h3>
 			<p class="text-[10px] text-slate-500 mt-0.5">গোপনীয়তা রক্ষার জন্য পাসকোড দিয়ে ড্যাশবোর্ড আনলক করতে হবে।</p>
 		  </div>
-
-			<div class="flex items-center gap-2 w-full sm:w-auto">
-			  <!-- Voucher বাটন (পাশের বাটনগুলোর সাথে একই উচ্চতা ও শেপে) -->
-			  <button
-			    type="button"
-			    onclick="openVoucherModal()"
-			    class="voucher-trigger-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5"
-			  >
-			    <span>🧾</span> <span>Voucher</span>
-			  </button>
-			
-			  <!-- ১. লক/আনলক বাটন -->
-			  <button id="toggle-report-btn" onclick="handleReportUnlock()" class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5">
-			    <span>👁️</span> <span id="report-btn-text">আনলক করুন</span>
-			  </button>
-			
-			  <!-- ২. প্রিন্ট বাটন -->
-			  <button id="print-report-btn" onclick="printReport()" class="hidden flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5">
-			    <span>🖨️</span> <span>প্রিন্ট</span>
-			  </button>
-			
-			  <!-- ৩. সামারি বাটন -->
-			  <button id="summary-report-btn" onclick="openSummaryModal()" class="hidden flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5 no-print">
-			    <span>📋</span> <span>সামারি</span>
-			  </button>
+		  
+		  <div class="flex items-center gap-2 w-full sm:w-auto">
+		    <button id="toggle-report-btn" onclick="handleReportUnlock()" class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5">
+		        <span>👁️</span> <span id="report-btn-text">আনলক করুন</span>
+		    </button>
+		    
+		    <button id="print-report-btn" onclick="printReport()" class="hidden flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5">
+		        <span>🖨️</span> <span>প্রিন্ট</span>
+		    </button>
+		
+		    <button id="summary-report-btn" onclick="openSummaryModal()" class="hidden flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1.5 no-print">
+		        <span>📋</span> <span>সামারি</span>
+		    </button>
 		  </div>
 		</div>
 
-        <!-- Minimal Summary Cards -->
         <div id="report-content-body" class="space-y-4 filter blur-md select-none pointer-events-none transition-all duration-300">
           
-          <!-- Redesigned Modern Filter Bar Inside Dashboard -->
 			<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-row items-center justify-between gap-4">
-			  
-			  <!-- View Mode Switcher Pills -->
 			  <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
 			    <button onclick="setAnalyticsViewMode('monthly')" id="mode-btn-monthly" class="px-4 py-2 text-xs font-bold rounded-lg transition bg-rose-600 text-white shadow-sm flex items-center gap-1.5">
 			      <span>📅</span> মাসিক
@@ -515,7 +483,6 @@
 			    </button>
 			  </div>
 			
-			  <!-- Date Selectors with Icons & Badges -->
 			  <div class="flex items-center gap-3">
 			    <div id="month-picker-wrapper" class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs">
 			      <span class="text-xs font-bold text-slate-500">মাস:</span>
@@ -524,7 +491,6 @@
 			
 			    <div id="year-picker-wrapper" class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs hidden">
 			      <span class="text-xs font-bold text-slate-500">সাল:</span>
-			      <!-- এখানে onchange="syncYearFilter(this.value)" যুক্ত করা হয়েছে -->
 			      <select id="year-filter" onchange="syncYearFilter(this.value)" class="bg-transparent text-rose-600 font-bold font-mono text-xs outline-none cursor-pointer">
 			      </select>
 			    </div>
@@ -554,7 +520,6 @@
             </div>
           </div>
 
-          <!-- YEARLY ANALYTICS TABLE -->
           <div id="yearly-analytics-section" class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3 hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -583,7 +548,6 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 1. PROFIT REPORT -->
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -644,7 +608,6 @@
               </div>
             </div>
 
-            <!-- 2. CAPITAL REPORT -->
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -680,7 +643,6 @@
             </div>
           </div>
 
-          <!-- TABLES: OFFICE EXPENSE & OWNER CAPITAL HISTORY -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col">
               <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-2">
@@ -723,23 +685,19 @@
       </div>
     </div>
 
-    <!-- TAB 2: TRANSACTIONS / CLIENT ACCORDION VIEW -->
+    <!-- TAB 2: PROJECTS / CLIENT MULTI-PROJECT ACCORDION VIEW (UPDATED) -->
     <div id="tab-journal-view" class="tab-content space-y-4 hidden">
       
-      <!-- UNIFIED SEARCH BAR WITH INTEGRATED CLIENT FILTER CARD -->
+      <!-- UNIFIED LIVE SEARCH BAR WITH INTEGRATED CLIENT FILTER CARD -->
       <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="relative flex-1 w-full flex items-center gap-2">
-		  <!-- আপনার মূল সার্চ ইনপুট -->
 		  <div class="relative flex-1">
-		    <input type="text" id="search-input" placeholder="Client, Project or Mobile No..." class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-4 py-2 outline-none focus:border-rose-600 transition">
+		    <input type="text" id="search-input" placeholder="ক্লায়েন্ট, মোবাইল, প্রজেক্ট বা ভেন্ডর" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-4 py-2 outline-none focus:border-rose-600 transition">
 		    <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
 		  </div>
-		
-		  <!-- ডানপাশে ছোট কাউন্টিং ব্যাজ -->
 		  <span id="searchCountBadge" class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold text-rose-600 bg-rose-50 rounded-full border border-rose-100 min-w-[28px] h-7 shadow-sm">0</span>
 		</div>
 
-        <!-- CLIENT FILTER CARD BUTTONS & PRINT BUTTON -->
         <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
           <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button onclick="setClientFilter('all')" id="client-filter-all" class="client-filter-btn px-3 py-1.5 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white shadow-xs">All</button>
@@ -753,7 +711,7 @@
         </div>
       </div>
 
-      <!-- Accordion Client List Container -->
+      <!-- Accordion Client List Container (Multi-Project P-1, P-2+, Own Cost & Vendor Cost) -->
       <div id="client-cards-container" class="space-y-3">
         <!-- Rendered dynamically -->
       </div>
@@ -802,6 +760,139 @@
     </div>
   </div>
 
+  <!-- MULTI-PROJECT / OWN COST / VENDOR COST MODAL -->
+  <div id="projectActionModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-3">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+        <h3 id="projectActionModalTitle" class="text-xs font-bold text-slate-900">নতুন প্রজেক্ট যুক্ত করুন</h3>
+        <button onclick="closeProjectActionModal()" class="text-slate-400 hover:text-slate-600 font-bold text-base">✕</button>
+      </div>
+
+      <input type="hidden" id="pa-mode">
+      <input type="hidden" id="pa-client-id">
+      <input type="hidden" id="pa-project-id">
+
+      <!-- 1. Add / Edit Sub-Project Form -->
+      <form id="pa-project-form" class="space-y-2.5 hidden">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">প্রজেক্টের নাম</label>
+          <input type="text" id="pa-proj-name" placeholder="যেমন: ১০ তলা বিল্ডিং প্ল্যান পাস" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-medium">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">প্রজেক্ট ক্যাটেগরি</label>
+          <select id="pa-proj-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-bold text-slate-800 outline-none">
+            <option value="">প্রজেক্ট ক্যাটেগরি নির্বাচন করুন</option>
+            <option value="Luc Submission">Luc Submission</option>
+            <option value="Plan Submission">Plan Submission</option>
+            <option value="Mouza Map">Mouza Map</option>
+            <option value="Rajuk Sheet">Rajuk Sheet</option>
+            <option value="Digital Survey">Digital Survey</option>
+            <option value="Soil Test">Soil Test</option>
+            <option value="Planning Permit Approval">Planning Permit Approval</option>
+            <option value="Construction Permit Approval">Construction Permit Approval</option>
+            <option value="Complete Package">Complete Package</option>
+            <option value="Working Design">Working Design</option>
+            <option value="3D Design">3D Design</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">চুক্তির পরিমাণ (৳)</label>
+            <input type="number" id="pa-proj-budget" placeholder="50000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">তারিখ</label>
+            <input type="date" id="pa-proj-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">প্রজেক্ট সেভ করুন</button>
+      </form>
+
+      <!-- 2. Project Payment (Client Income) Form -->
+      <form id="pa-income-form" class="space-y-2.5 hidden">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">জমার পরিমাণ (৳)</label>
+            <input type="number" id="pa-inc-amount" placeholder="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-amber-700 mb-0.5">ডিসকাউন্ট / ছাড় (৳)</label>
+            <input type="number" id="pa-inc-discount" placeholder="0" value="0" class="w-full bg-amber-50/50 border border-amber-200 text-amber-900 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">তারিখ</label>
+            <input type="date" id="pa-inc-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">নোট / বিবরণ</label>
+            <input type="text" id="pa-inc-details" placeholder="যেমন: ১ম কিস্তি জমা" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">টাকা জমা সেভ করুন</button>
+      </form>
+
+      <!-- 3. Own Cost Form -->
+      <form id="pa-own-cost-form" class="space-y-2.5 hidden">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-800 font-medium">
+          নিজস্ব খরচ (যেমন: প্রিন্ট, যাতায়াত, ফাইল প্রসেসিং বা অফিসিয়াল ফি) এই প্রজেক্টের খরচে যুক্ত হবে।
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">খরচের পরিমাণ (৳)</label>
+            <input type="number" id="pa-own-amount" placeholder="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">তারিখ</label>
+            <input type="date" id="pa-own-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">নিজস্ব খরচের বিবরণ</label>
+          <input type="text" id="pa-own-details" placeholder="যেমন: মৌজা ম্যাপ ও প্রিন্ট খরচ" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none">
+        </div>
+        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">নিজস্ব খরচ সেভ করুন</button>
+      </form>
+
+      <!-- 4. Vendor Cost (ARC SIGN, ENG SIGN & Custom Vendor) Form -->
+      <form id="pa-vendor-cost-form" class="space-y-2.5 hidden">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">কুইক ভেন্ডর সিলেক্ট করুন</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectQuickVendor('ARC SIGN')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition cursor-pointer">ARC SIGN</button>
+            <button type="button" onclick="selectQuickVendor('ENG SIGN')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">ENG SIGN</button>
+            <button type="button" onclick="selectQuickVendor('Survey')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition cursor-pointer">Survey</button>
+            <button type="button" onclick="selectQuickVendor('Soil Test')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition cursor-pointer">Soil Test</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">ভেন্ডরের নাম (অথবা কাস্টম নাম লিখুন)</label>
+          <input type="text" id="pa-vendor-name" placeholder="যেমন: ARC SIGN বা কাস্টম ভেন্ডর" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-bold text-slate-800">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">ভেন্ডর খরচ (৳)</label>
+            <input type="number" id="pa-vendor-amount" placeholder="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">তারিখ</label>
+            <input type="date" id="pa-vendor-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">কাজের বিবরণ (ঐচ্ছিক)</label>
+          <input type="text" id="pa-vendor-details" placeholder="যেমন: আর্কিটেকচারাল সাইন ও সিল" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none">
+        </div>
+
+        <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">ভেন্ডর খরচ সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
   <!-- UNIFIED QUICK FLOATING MODAL WITH ALL 3 ENTRY OPTIONS -->
   <div id="quickModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-3">
@@ -810,7 +901,6 @@
         <button onclick="closeQuickModal()" class="text-slate-400 hover:text-slate-600 font-bold text-base">✕</button>
       </div>
 
-      <!-- Option Switcher -->
       <div class="grid grid-cols-3 gap-1 border border-slate-200 rounded-xl p-1 bg-slate-50 text-center">
         <button type="button" id="tab-opt-client" onclick="switchQuickForm('client')" class="py-1.5 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white">👤 গ্রাহক</button>
         <button type="button" id="tab-opt-tx" onclick="switchQuickForm('tx')" class="py-1.5 text-[11px] font-bold rounded-lg transition text-slate-600">💸 লেনদেন</button>
@@ -878,7 +968,7 @@
 		
       <form id="quick-tx-form" class="space-y-2.5 hidden">
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">প্রজেক্ট / নাম সিলেক্ট করুন</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">ক্লায়েন্ট ও প্রজেক্ট সিলেক্ট করুন</label>
           <select id="qt-client-select" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-bold text-slate-800 outline-none">
           </select>
         </div>
@@ -886,7 +976,7 @@
           <label class="block text-[11px] font-bold text-slate-700 mb-0.5">লেনদেনের ধরন</label>
           <select id="qt-type" onchange="toggleDiscountField()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-bold text-slate-800 outline-none">
             <option value="income">🟢 ক্লায়েন্ট টাকা জমা</option>
-            <option value="expense">🔴 প্রজেক্ট খরচ/ভেন্ডর পেমেন্ট</option>
+            <option value="expense">🔴 নিজস্ব / প্রজেক্ট খরচ</option>
           </select>
         </div>
 		
@@ -914,14 +1004,13 @@
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">লেনদেন সেভ করুন</button>
       </form>
 
-      <!-- 3. Quick Office & Owner Cost Form -->
       <form id="quick-office-form" class="space-y-2.5 hidden">
         <div>
           <label class="block text-[11px] font-bold text-slate-700 mb-0.5">এন্ট্রির ধরন</label>
           <select id="qo-entry-type" onchange="toggleOfficeOwnerFields()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-bold text-slate-800 outline-none">
             <option value="office">অফিস খরচ</option>
-            <option value="owner_in">ক্যাশ জমা</option>
-            <option value="owner_out">ক্যাশ উত্তোলন</option>
+            <option value="owner_in">মূলধন জমা</option>
+            <option value="owner_out">মূলধন উত্তোলন</option>
           </select>
         </div>
 
@@ -983,22 +1072,23 @@
       <form id="actionForm" class="space-y-2.5">
         <input type="hidden" id="action-item-id">
         <input type="hidden" id="action-sub-id"> 
+        <input type="hidden" id="action-proj-id">
         <input type="hidden" id="action-item-type">
 
         <div id="group-client-fields" class="hidden space-y-2.5">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">গ্রাহকের নাম</label>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">গ্রাহক / ভেন্ডরের নাম</label>
             <input type="text" id="action-client-name" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-medium text-slate-800">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">মোবাইল</label>
             <input type="text" id="action-client-phone" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-mono font-semibold text-slate-800">
           </div>
-          <div>
+          <div id="action-single-proj-wrapper">
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">প্রজেক্ট নাম</label>
             <input type="text" id="action-client-project" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-medium text-slate-800">
           </div>
-          <div>
+          <div id="action-single-cat-wrapper">
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">প্রজেক্টের ধরন</label>
             <select id="action-client-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-bold text-slate-800 outline-none">
               <option value="">প্রজেক্ট ক্যাটেগরি</option>
@@ -1015,7 +1105,7 @@
               <option value="3D Design">3D Design</option>
             </select>
           </div>
-          <div>
+          <div id="action-single-budget-wrapper">
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">মোট চুক্তি (৳)</label>
             <input type="number" id="action-client-budget" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-mono font-bold text-slate-800">
           </div>
@@ -1039,6 +1129,10 @@
         </div>
 
         <div id="group-generic-fields" class="space-y-2.5">
+          <div id="action-vendor-name-wrapper" class="hidden">
+            <label class="block text-[11px] font-bold text-violet-700 mb-0.5">ভেন্ডরের নাম</label>
+            <input type="text" id="action-vendor-name" class="w-full bg-violet-50/50 border border-violet-200 rounded-xl p-2 text-xs outline-none font-bold text-slate-800">
+          </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">টাকার পরিমাণ (৳)</label>
             <input type="number" id="action-amount" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none font-mono font-bold text-slate-800">
@@ -1111,8 +1205,6 @@
     const searchInput = document.getElementById('search-input');
     const monthFilter = document.getElementById('month-filter');
     const yearFilter = document.getElementById('year-filter');
-    const dashMonthFilter = document.getElementById('dash-month-filter');
-    const dashYearFilter = document.getElementById('dash-year-filter');
 
     function getLocalDateString(d = new Date()) {
       const year = d.getFullYear();
@@ -1132,59 +1224,82 @@
 
     if (monthFilter) {
       monthFilter.value = currentMonthVal;
-      monthFilter.addEventListener('change', (e) => {
-        if(dashMonthFilter) dashMonthFilter.value = e.target.value;
-        uiUpdatePipeline();
-      });
-    }
-
-    if (dashMonthFilter) {
-      dashMonthFilter.value = currentMonthVal;
-      dashMonthFilter.addEventListener('change', (e) => {
-        if(monthFilter) monthFilter.value = e.target.value;
-        uiUpdatePipeline();
-      });
+      monthFilter.addEventListener('change', () => uiUpdatePipeline());
     }
 
     function populateYearDropdowns() {
-  const populateSelect = (sel) => {
-    if (!sel) return;
-    sel.innerHTML = '';
-    for (let y = 2021; y <= 2030; y++) {
-      const opt = document.createElement('option');
-      opt.value = y;
-      opt.innerText = y;
-      if (typeof currentYearNum !== 'undefined' && y === currentYearNum) opt.selected = true;
-      sel.appendChild(opt);
+      const yearFilterEl = document.getElementById('year-filter');
+      if (!yearFilterEl) return;
+      yearFilterEl.innerHTML = '';
+      for (let y = 2021; y <= 2030; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.innerText = y;
+        if (y === currentYearNum) opt.selected = true;
+        yearFilterEl.appendChild(opt);
+      }
     }
-  };
-  
-  // যেহেতু এখন একটিই ফিল্টার, তাই শুধু 'year-filter' কল করলেই হবে
-  const yearFilterEl = document.getElementById('year-filter');
-  populateSelect(yearFilterEl);
-}
+    populateYearDropdowns();
 
-// পেজ লোড হওয়ার পর বা ফাংশনটি কল করার সময়:
-populateYearDropdowns();
-
-// যদি syncYearFilter ফাংশন লাগে:
-window.syncYearFilter = function(val) {
-  const yearFilterEl = document.getElementById('year-filter');
-  if(yearFilterEl) yearFilterEl.value = val;
-  if (typeof uiUpdatePipeline === 'function') {
-    uiUpdatePipeline();
-  }
-};
-
-if (typeof searchInput !== 'undefined' && searchInput) {
-  searchInput.addEventListener('input', () => {
-    if (typeof uiUpdatePipeline === 'function') {
+    window.syncYearFilter = function(val) {
+      const yearFilterEl = document.getElementById('year-filter');
+      if(yearFilterEl) yearFilterEl.value = val;
       uiUpdatePipeline();
-    }
-  });
-}
+    };
 
-	  // কন্টাক্ট পিকার
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        renderClientCards();
+      });
+    }
+
+    // ==========================================
+    // NORMALIZE CLIENT MULTI-PROJECT STRUCTURE
+    // ==========================================
+    function normalizeClientProjects(client) {
+      if (client.projects && Array.isArray(client.projects) && client.projects.length > 0) {
+        return client.projects.map((p, idx) => ({
+          id: p.id || `p_${idx + 1}`,
+          code: `P-${idx + 1}`,
+          name: p.name || client.project || `Project ${idx + 1}`,
+          projectType: p.projectType || client.projectType || '',
+          budget: parseFloat(p.budget) || 0,
+          date: p.date || client.date || todayLocalDateStr,
+          history: Array.isArray(p.history) ? p.history : (p.history ? Object.keys(p.history).map(k => ({ id: k, ...p.history[k] })) : [])
+        }));
+      }
+      return [{
+        id: 'p_legacy_1',
+        code: 'P-1',
+        name: client.project || 'Main Project',
+        projectType: client.projectType || '',
+        budget: parseFloat(client.budget) || 0,
+        date: client.date || todayLocalDateStr,
+        history: Array.isArray(client.history) ? client.history : []
+      }];
+    }
+
+    function getAllClientTransactions(client) {
+      const projs = normalizeClientProjects(client);
+      let allTx = [];
+      projs.forEach(p => {
+        (p.history || []).forEach(t => {
+          allTx.push({
+            ...t,
+            projectId: p.id,
+            projectCode: p.code,
+            projectName: p.name
+          });
+        });
+      });
+      return allTx;
+    }
+
+    function getClientTotalBudget(client) {
+      const projs = normalizeClientProjects(client);
+      return projs.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
+    }
+
     async function pickContact() {
       if ('contacts' in navigator && 'ContactsManager' in window) {
         try {
@@ -1208,10 +1323,8 @@ if (typeof searchInput !== 'undefined' && searchInput) {
       }
     }
 
-	 // মাসিক ও বার্ষিক ফিল্টার বার
     window.setAnalyticsViewMode = function(mode) {
 	  analyticsViewMode = mode;
-	  
 	  const btnMonthly = document.getElementById('mode-btn-monthly');
 	  const btnYearly = document.getElementById('mode-btn-yearly');
 	  const monthWrapper = document.getElementById('month-picker-wrapper');
@@ -1223,28 +1336,21 @@ if (typeof searchInput !== 'undefined' && searchInput) {
 	  if (mode === 'monthly') {
 	    if(btnMonthly) btnMonthly.className = "px-4 py-2 text-xs font-bold rounded-lg transition bg-rose-600 text-white shadow-sm flex items-center gap-1.5";
 	    if(btnYearly) btnYearly.className = "px-4 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1.5";
-	    
 	    if(monthWrapper) monthWrapper.classList.remove('hidden');
 	    if(yearWrapper) yearWrapper.classList.add('hidden');
-	    
 	    if(yearlySection) yearlySection.classList.add('hidden');
 	    if(dashTitle) dashTitle.innerText = "মাসিক রিপোর্ট ও ড্যাশবোর্ড";
 	    if(profitBadge) profitBadge.innerText = "মাসিক হিসাব";
 	  } else {
 	    if(btnYearly) btnYearly.className = "px-4 py-2 text-xs font-bold rounded-lg transition bg-rose-600 text-white shadow-sm flex items-center gap-1.5";
 	    if(btnMonthly) btnMonthly.className = "px-4 py-2 text-xs font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1.5";
-	    
 	    if(monthWrapper) monthWrapper.classList.add('hidden');
 	    if(yearWrapper) yearWrapper.classList.remove('hidden');
-	    
 	    if(yearlySection) yearlySection.classList.remove('hidden');
 	    if(dashTitle) dashTitle.innerText = "বার্ষিক রিপোর্ট ও ড্যাশবোর্ড";
 	    if(profitBadge) profitBadge.innerText = "বার্ষিক হিসাব";
 	  }
-	  
-	  if (typeof uiUpdatePipeline === 'function') {
-	    uiUpdatePipeline();
-	  }
+	  uiUpdatePipeline();
 	};
 
     window.pressKey = function(key) {
@@ -1350,54 +1456,35 @@ if (typeof searchInput !== 'undefined' && searchInput) {
       });
     }
 
-	// ড্যাশবোর্ড পাসওয়ার্ড চেক পুরোপুরি বাইপাস করে সবসময় আনলকড রাখা হলো
     window.handleReportUnlock = function() {
-    isReportUnlocked = true;
-    
-    const contentBody = document.getElementById('report-content-body');
-    if (contentBody) {
-        contentBody.classList.remove('filter', 'blur-md', 'select-none', 'pointer-events-none');
-    }
-    
-    const btnText = document.getElementById('report-btn-text');
-    if (btnText) {
-        btnText.innerText = "লক করুন";
-    }
-    
-    const printBtn = document.getElementById('print-report-btn');
-    if (printBtn) {
-        printBtn.classList.remove('hidden');
-    }
-    
-    let summaryBtn = document.getElementById('summary-report-btn');
-    if (summaryBtn) {
-        summaryBtn.classList.remove('hidden');
-        summaryBtn.classList.add('flex');
-    }
-};
+      isReportUnlocked = true;
+      const contentBody = document.getElementById('report-content-body');
+      if (contentBody) contentBody.classList.remove('filter', 'blur-md', 'select-none', 'pointer-events-none');
+      const btnText = document.getElementById('report-btn-text');
+      if (btnText) btnText.innerText = "লক করুন";
+      const printBtn = document.getElementById('print-report-btn');
+      if (printBtn) printBtn.classList.remove('hidden');
+      let summaryBtn = document.getElementById('summary-report-btn');
+      if (summaryBtn) {
+          summaryBtn.classList.remove('hidden');
+          summaryBtn.classList.add('flex');
+      }
+    };
 
-// অ্যাপ বা পেজ লোড হওয়ার সাথেই যেন ড্যাশবোর্ড অটো-আনলকড অবস্থায় থাকে
-document.addEventListener("DOMContentLoaded", function() {
-    if (typeof window.handleReportUnlock === 'function') {
-        window.handleReportUnlock();
-    }
-});
+    document.addEventListener("DOMContentLoaded", function() {
+        if (typeof window.handleReportUnlock === 'function') {
+            window.handleReportUnlock();
+        }
+    });
 
-    // ওপেন চোখের SVG কোড
 	const openEyeSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-	// বন্ধ/কাটা চোখের SVG কোড
 	const closedEyeSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>`;
 	
 	window.toggleGlobalPrivacyMode = function() {
 	    isPrivacyModeActive = !isPrivacyModeActive;
 	    const headerEyeIcon = document.getElementById('header-eye-toggle-icon');
-	    
 	    if (headerEyeIcon) {
-	        if (isPrivacyModeActive) {
-	            headerEyeIcon.innerHTML = closedEyeSVG; // প্রাইভেসি অন থাকলে কাটা চোখ দেখাবে
-	        } else {
-	            headerEyeIcon.innerHTML = openEyeSVG;  // প্রাইভেসি অফ থাকলে খোলা চোখ দেখাবে
-	        }
+	        headerEyeIcon.innerHTML = isPrivacyModeActive ? closedEyeSVG : openEyeSVG;
 	    } 
 	    uiUpdatePipeline();
 	};
@@ -1408,7 +1495,6 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!el.dataset.original) {
           el.dataset.original = el.innerText.trim();
         }
-
         if (isPrivacyModeActive) {
           el.innerText = '--------';
           el.classList.add('privacy-dot-hidden');
@@ -1419,7 +1505,6 @@ document.addEventListener("DOMContentLoaded", function() {
       });
     }
 
-	  
     function triggerUniversalPrint(htmlContent) {
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       if (isMobile) {
@@ -1455,35 +1540,28 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     }
 
-	// বর্তমান ফিল্টার করা মাস বা সাল ইনপুট থেকে প্রিন্ট বাটনের সঠিক মানটি নিয়ে নেওয়া
     window.printReport = function() {
 	  let currentMode = typeof analyticsViewMode !== 'undefined' ? analyticsViewMode : 'monthly';
 	  let periodText = '';
 	
 	  if (currentMode === 'monthly') {
 	    let monthInput = document.getElementById('month-filter');
-	    let mVal = monthInput && monthInput.value ? monthInput.value : '2026-08';
-	    
+	    let mVal = monthInput && monthInput.value ? monthInput.value : currentMonthVal;
 	    if (mVal && mVal.includes('-')) {
 	      const [year, month] = mVal.split('-');
 	      const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 	      let mName = monthNames[parseInt(month, 10) - 1] || '';
 	      periodText = `মাস: ${mName} ${year}`;
-	    } else {
-	      periodText = `মাস: আগস্ট ২০২৬`;
 	    }
 	  } else {
 	    let yearInput = document.getElementById('year-filter');
-	    let yVal = yearInput && yearInput.value ? yearInput.value : '2026';
+	    let yVal = yearInput && yearInput.value ? yearInput.value : String(currentYearNum);
 	    periodText = `সাল: ${yVal}`;
 	  }
 	
-	  // বডি নেওয়ার পর যদি ভেতরের ডুপ্লিকেট ফিল্টার এলিমেন্ট রিমুভ করতে চান:
 	  const tempDiv = document.createElement('div');
 	  tempDiv.innerHTML = document.getElementById('report-content-body').innerHTML;
-	  
-	  // ড্যাশবোর্ডের ভেতরের পুরোনো ফিল্টার বার বা সুইচটি সরিয়ে দেওয়া (যদি তার কোনো নির্দিষ্ট ক্লাস বা আইডি থাকে)
-	  const oldFilters = tempDiv.querySelectorAll('.no-print, .filter-section-inside'); // আপনার ভেতরের ফিল্টারের ক্লাস বা ট্যাগ অনুযায়ী
+	  const oldFilters = tempDiv.querySelectorAll('.no-print, .filter-section-inside');
 	  oldFilters.forEach(el => el.remove());
 	
 	  const htmlContent = `
@@ -1515,26 +1593,38 @@ document.addEventListener("DOMContentLoaded", function() {
 	  triggerUniversalPrint(htmlContent);
 	};
 
-	// ক্লায়েন্ট ইনভয়েস
-    window.printClientInvoice = function(clientId, txId = null) {
+    window.printClientInvoice = function(clientId, projectId = null, txId = null) {
       const client = farmData.find(c => c.id === clientId);
       if (!client) return;
 
-      // ১. এখানে শুধু 'income' (জমা) এন্ট্রিগুলো ফিল্টার করে নেওয়া হলো, যাতে কোনো খরচ ক্লায়েন্ট ইনভয়েসে না যায়
-      let historyToPrint = (client.history || []).filter(t => t.type === 'income');
-      
-      if (txId) {
-        historyToPrint = historyToPrint.filter(t => t.id === txId);
-      }
+      const projects = normalizeClientProjects(client);
+      let targetProjects = projectId ? projects.filter(p => p.id === projectId) : projects;
 
-      let totalPaid = client.history.reduce((sum, t) => t.type === 'income' ? sum + t.amount : sum, 0);
-      let totalDiscount = client.history.reduce((sum, t) => t.type === 'income' ? sum + (t.discount || 0) : sum, 0);
-      let due = Math.max(0, client.budget - (totalPaid + totalDiscount));
+      let allIncomeTx = [];
+      let totalBudget = 0;
+      let totalPaid = 0;
+      let totalDiscount = 0;
 
-      let rowsHtml = historyToPrint.map((t, idx) => `
+      targetProjects.forEach(p => {
+        totalBudget += (p.budget || 0);
+        (p.history || []).forEach(t => {
+          if (t.type === 'income') {
+            totalPaid += (t.amount || 0);
+            totalDiscount += (t.discount || 0);
+            if (!txId || t.id === txId) {
+              allIncomeTx.push({ ...t, projName: p.name, projCode: p.code });
+            }
+          }
+        });
+      });
+
+      let due = Math.max(0, totalBudget - (totalPaid + totalDiscount));
+      let projectTitle = targetProjects.length === 1 ? `${targetProjects[0].code}: ${targetProjects[0].name}` : targetProjects.map(p => `${p.code}: ${p.name}`).join(', ');
+
+      let rowsHtml = allIncomeTx.map((t, idx) => `
         <tr style="border-bottom: 1px solid #e2e8f0; font-size: 12px;">
           <td style="padding: 8px; text-align: center;">${idx + 1}</td>
-          <td style="padding: 8px;">${t.details || 'টাকা জমা'}</td>
+          <td style="padding: 8px;"><b>[${t.projCode}]</b> ${t.details || 'টাকা জমা'}</td>
           <td style="padding: 8px; text-align: center;">${t.date}</td>
           <td style="padding: 8px; text-align: center;">জমা</td>
           <td style="padding: 8px; text-align: right; font-weight: bold;">৳${t.amount.toLocaleString('en-IN')}</td>
@@ -1546,7 +1636,7 @@ document.addEventListener("DOMContentLoaded", function() {
         <html>
           <head>
             <meta charset="UTF-8">
-            <title>ইনভয়েস - ${client.project}</title>
+            <title>ইনভয়েস - ${client.name}</title>
             <style>
               body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 25px; color: #1e293b; }
               .invoice-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; max-width: 700px; margin: 0 auto; }
@@ -1573,7 +1663,7 @@ document.addEventListener("DOMContentLoaded", function() {
               <div style="margin-top: 15px; font-size: 12px; background: #f8fafc; padding: 12px; border-radius: 8px;">
                 <p style="margin: 2px 0;"><b>গ্রাহকের নাম:</b> ${client.name}</p>
                 <p style="margin: 2px 0;"><b>মোবাইল:</b> ${client.phone}</p>
-                <p style="margin: 2px 0;"><b>প্রজেক্ট/বিবরণ:</b> ${client.project}</p>
+                <p style="margin: 2px 0;"><b>প্রজেক্টসমূহ:</b> ${projectTitle}</p>
               </div>
 
               <table>
@@ -1587,12 +1677,12 @@ document.addEventListener("DOMContentLoaded", function() {
                   </tr>
                 </thead>
                 <tbody>
-                  ${rowsHtml}
+                  ${rowsHtml || '<tr><td colspan="5" style="padding:12px; text-align:center; color:#94a3b8;">কোনো পেমেন্ট রেকর্ড নেই</td></tr>'}
                 </tbody>
               </table>
 
               <div style="margin-top: 20px; font-size: 12px; float: right; width: 220px; background: #fff1f2; padding: 10px; border-radius: 8px;">
-                <div class="flex-between"><span>মোট চুক্তি:</span> <b>৳${client.budget.toLocaleString('en-IN')}</b></div>
+                <div class="flex-between"><span>মোট চুক্তি:</span> <b>৳${totalBudget.toLocaleString('en-IN')}</b></div>
                 <div class="flex-between" style="color: #16a34a;"><span>মোট জমা:</span> <b>৳${totalPaid.toLocaleString('en-IN')}</b></div>
                 <div class="flex-between" style="color: #d97706; border-top: 1px dashed #f43f5e; padding-top: 4px; margin-top: 4px;"><span>মোট বাকি:</span> <b>৳${due.toLocaleString('en-IN')}</b></div>
               </div>
@@ -1611,7 +1701,6 @@ document.addEventListener("DOMContentLoaded", function() {
     window.printSearchResults = function() {
       const query = searchInput ? searchInput.value.trim() : '';
       const container = document.getElementById('client-cards-container').innerHTML;
-      
       const htmlContent = `
         <!DOCTYPE html>
         <html>
@@ -1626,125 +1715,141 @@ document.addEventListener("DOMContentLoaded", function() {
           </head>
           <body>
             <div class="mb-4 pb-2 border-b">
-              <h2 class="text-xl font-bold">ডিজিটাল খাতা - সার্চ ফিল্টার রিপোর্ট</h2>
+              <h2 class="text-xl font-bold">ডিজিটাল খাতা - প্রজেক্ট ও ক্লায়েন্ট রিপোর্ট</h2>
               <p class="text-sm text-gray-600">খোঁজ করা শব্দ/ফিল্টার: "${query || 'সকল'}" | তারিখ: ${new Date().toLocaleDateString('bn-BD')}</p>
             </div>
             <div>${container}</div>
           </body>
         </html>
       `;
-
       triggerUniversalPrint(htmlContent);
     };
 
     function generateMonthSummaryText() {
       let label = "";
+      let targetMonthStr = monthFilter && monthFilter.value ? monthFilter.value : getLocalDateString().substring(0, 7);
+      let targetYearStr = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
+
+      const isTargetPeriod = (dateStr) => {
+        if (!dateStr) return false;
+        return analyticsViewMode === 'monthly'
+          ? getDateMonthPrefix(dateStr) === targetMonthStr
+          : dateStr.substring(0, 4) === targetYearStr;
+      };
+
       if (analyticsViewMode === 'monthly') {
-        const selectedMonthVal = monthFilter ? monthFilter.value : '';
-        if (selectedMonthVal) {
-          const [year, month] = selectedMonthVal.split('-');
-          const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-          label = `${monthNames[parseInt(month) - 1]} - ${year}`;
-        }
+        const [year, month] = targetMonthStr.split('-');
+        const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+        const mName = monthNames[parseInt(month, 10) - 1] || month;
+        label = `${mName} - ${year}`;
       } else {
-        label = (yearFilter ? yearFilter.value : new Date().getFullYear()) + " সাল (বার্ষিক)";
+        label = `${targetYearStr} সাল (বার্ষিক)`;
       }
 
-      // ১. প্রজেক্ট খরচ পরিষ্কার করার স্মার্ট লজিক (শুধু শেষের নোট ও টাকা রাখবে)
-      let projectCostText = "";
-      const projectCostContainer = document.getElementById('acc-project-cost-list');
-      if (projectCostContainer && projectCostContainer.children.length > 0) {
-        projectCostText = Array.from(projectCostContainer.children).map(item => {
-          let text = item.innerText.replace(/\s+/g, ' ').trim();
-          if (!text) return '';
-          
-          // যদি ডট বা বুলেট (•) থাকে, তাহলে তার পরের অংশটুকু (যেমন: মৌজা ম্যাপ ৳500) নেবে
-          if (text.includes('•')) {
-            let parts = text.split('•');
-            return `   ▪ ${parts[parts.length - 1].trim()}`;
-          }
-          // যদি বুলেট না থাকে, তবে ডেট বা প্লট কোডগুলো রিমুভ করে দেবে
-          text = text.replace(/\b(Plot-|K\.S\.|GONG)?[\w\s.-]+?\b\d{4}-\d{2}-\d{2}/gi, '').trim();
-          text = text.replace(/^[•\-\.\s]+|[•\-\.\s]+$/g, '');
-          
-          return text ? `   ▪ ${text}` : '';
-        }).filter(Boolean).join('\n');
+      let totalIncome = 0;
+      let totalProjectExpense = 0;
+      let totalOfficeExpense = 0;
+      let projectCostLines = [];
+      let officeCostLines = [];
+      let capitalLines = [];
+
+      // ১. ক্লায়েন্ট ও প্রজেক্ট থেকে আয় এবং প্রজেক্ট খরচ
+      farmData.forEach(c => {
+        const projects = normalizeClientProjects(c);
+        projects.forEach(p => {
+          (p.history || []).forEach(t => {
+            if (!isTargetPeriod(t.date)) return;
+            const amt = parseFloat(t.amount) || 0;
+            if (amt <= 0) return;
+
+            if (t.type === 'income') {
+              totalIncome += amt;
+            } else if (t.type === 'expense') {
+              totalProjectExpense += amt;
+              const desc = (t.details && t.details.trim()) ? t.details.trim() : (p.name || 'প্রজেক্ট খরচ');
+              projectCostLines.push(`- ${desc}: ৳${amt.toLocaleString('en-IN')}`);
+            }
+          });
+        });
+      });
+
+      // ২. অফিস খরচ
+      officeExpenses.forEach(oe => {
+        if (!isTargetPeriod(oe.date)) return;
+        const amt = parseFloat(oe.amount) || 0;
+        if (amt <= 0) return;
+
+        totalOfficeExpense += amt;
+        const desc = (oe.details && oe.details.trim()) ? oe.details.trim() : (oe.category || 'অফিস খরচ');
+        officeCostLines.push(`- ${desc}: ৳${amt.toLocaleString('en-IN')}`);
+      });
+
+      // ৩. মূলধন লেনদেন (জমা ও উত্তোলন)
+      ownerTransactions.forEach(ow => {
+        if (!isTargetPeriod(ow.date)) return;
+        const amt = parseFloat(ow.amount) || 0;
+        if (amt <= 0) return;
+
+        const isIn = ow.type === 'injection';
+        const icon = isIn ? '🟢' : '🔴';
+        const desc = (ow.details && ow.details.trim()) ? ow.details.trim() : (isIn ? 'মূলধন জমা' : 'মূলধন উত্তোলন');
+        capitalLines.push(`- ${icon} ${desc}: ৳${amt.toLocaleString('en-IN')}`);
+      });
+
+      const totalExpense = totalProjectExpense + totalOfficeExpense;
+      const netProfitLoss = totalIncome - totalExpense;
+
+      let sectionsText = "";
+
+      if (officeCostLines.length > 0) {
+        sectionsText += `📌 অফিস খরচ:\n${officeCostLines.join('\n')}\n\n`;
       }
 
-      // ২. অফিস খরচ (ক্যাটাগরি বা প্রিফিক্স বাদ দিয়ে শুধু মূল নোট ও অ্যামাউন্ট রাখার লজিক)
-      let officeCostText = "";
-      const officeTableBody = document.getElementById('office-expense-rows');
-      if (officeTableBody && officeTableBody.children.length > 0) {
-        officeCostText = Array.from(officeTableBody.children).map(row => {
-          let cols = row.querySelectorAll('td');
-          if (cols.length >= 3) {
-            let desc = cols[0].innerText.replace(/\s+/g, ' ').trim();
-            let amount = cols[2].innerText.replace(/\s+/g, ' ').trim();
-            
-            // ক্যাটাগরি বা নির্দিষ্ট কিছু শব্দ যেগুলো শুরুতে থাকে, সেগুলো রিমুভ করার নিয়ম:
-            desc = desc.replace(/^(Others|Office Rent|Staff Salary|Conveyance)\s*/i, '').trim();
-            
-            return desc ? `   ▪ ${desc}: ${amount}` : '';
-          }
-          return '';
-        }).filter(Boolean).join('\n');
+      if (projectCostLines.length > 0) {
+        sectionsText += `📌 প্রজেক্ট খরচ:\n${projectCostLines.join('\n')}\n\n`;
       }
 
-      // ৩. মূলধন লেনদেন
-      let ownerCapitalText = "";
-      const ownerTableBody = document.getElementById('owner-expense-rows');
-      if (ownerTableBody && ownerTableBody.children.length > 0) {
-        ownerCapitalText = Array.from(ownerTableBody.children).map(row => {
-          let cols = row.querySelectorAll('td');
-          if (cols.length >= 3) {
-            let desc = cols[0].innerText.replace(/\s+/g, ' ').trim();
-            let amount = cols[2].innerText.replace(/\s+/g, ' ').trim();
-            // 'ক্যাশ উত্তোলন' বা 'ক্যাশ জমা' লেখাগুলো বাদ দিয়ে শুধু নোট রাখতে চাইলে:
-            desc = desc.replace(/ক্যাশ উত্তোলন|ক্যাশ জমা/g, '').trim();
-            desc = desc.replace(/^[•\-\.\s]+|[•\-\.\s]+$/g, '');
-            return desc ? `   ▪ ${desc}: ${amount}` : '';
-          }
-          return '';
-        }).filter(Boolean).join('\n');
+      if (capitalLines.length > 0) {
+        sectionsText += `💼 মূলধন লেনদেন:\n${capitalLines.join('\n')}\n`;
       }
 
-      let combinedDetails = "";
-      if (officeCostText) combinedDetails += `📌 অফিস খরচ:\n${officeCostText}\n\n`;
-      if (projectCostText) combinedDetails += `📌 প্রজেক্ট খরচ:\n${projectCostText}\n\n`;
-      if (ownerCapitalText) combinedDetails += `💼 মূলধন লেনদেন:\n${ownerCapitalText}\n`;
-      
-      if (!combinedDetails) combinedDetails = `   ▪ কোনো লেনদেন নেই`;
-
-      let netBalanceVal = typeof globalCalculatedNetBalance !== 'undefined' ? globalCalculatedNetBalance : 0;
-      let incomeVal = typeof globalCalculatedIncome !== 'undefined' ? globalCalculatedIncome : 0;
-      let expenseVal = typeof globalCalculatedExpense !== 'undefined' ? globalCalculatedExpense : 0;
+      if (!sectionsText.trim()) {
+        sectionsText = `এই সময়ের কোনো লেনদেন নেই।\n`;
+      }
 
       return `📊 মাসিক হিসাব প্রতিবেদন: ${label}\n` +
              `━━━━━━━━━━━━━━━━━━━━━━━\n` +
-             `🟢 আয়: ৳${incomeVal.toLocaleString('en-IN')}\n` +
-             `🔴 ব্যয়: ৳${expenseVal.toLocaleString('en-IN')}\n` +
+             `🟢 আয়: ৳${totalIncome.toLocaleString('en-IN')}\n` +
+             `🔴 ব্যয়: ৳${totalExpense.toLocaleString('en-IN')}\n` +
              `━━━━━━━━━━━━━━━━━━━━━━━\n` +
-             `${combinedDetails}` +
+             `${sectionsText}` +
              `━━━━━━━━━━━━━━━━━━━━━━━\n` +
-             `💰 নিট লাভ/ক্ষতি: ৳${netBalanceVal.toLocaleString('en-IN')}\n` +
+             `💰 নিট লাভ/ক্ষতি: ৳${netProfitLoss.toLocaleString('en-IN')}\n` +
              `━━━━━━━━━━━━━━━━━━━━━━━\n` +
              `_💡 ডিজিটাল খাতা স্মার্ট অ্যাপ দ্বারা প্রস্তুতকৃত_`;
     }
 
-   window.openSummaryModal = function() {
-    if (typeof generateMonthSummaryText === 'function') {
-        const summaryText = generateMonthSummaryText();
-        
-        // কনফার্ম পপআপের মাধ্যমে কপি করার সুবিধা রাখা হলো
-        if (confirm(summaryText + "\n\n📋 এই হিসাবটি কি ক্লিপবোর্ডে কপি করতে চান?")) {
-            navigator.clipboard.writeText(summaryText).then(() => {
-                alert("সফলভাবে কপি হয়েছে!");
-            }).catch(err => {
-                alert("কপি করতে সমস্যা হয়েছে: " + err);
-            });
-        }
-    }
-};
+    window.openSummaryModal = function() {
+      const summaryText = generateMonthSummaryText();
+      const preview = document.getElementById('summaryTextPreview');
+      const modal = document.getElementById('summaryModal');
+      if (preview && modal) {
+        preview.innerText = summaryText;
+        modal.classList.remove('hidden');
+      }
+    };
+
+    window.closeSummaryModal = function() {
+      const modal = document.getElementById('summaryModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.copySummaryToClipboard = function() {
+      const text = generateMonthSummaryText();
+      navigator.clipboard.writeText(text).then(() => {
+        alert("সফলভাবে কপি হয়েছে!");
+      });
+    };
 
     window.shareSummaryToWhatsApp = function() {
       const text = generateMonthSummaryText();
@@ -1759,7 +1864,7 @@ document.addEventListener("DOMContentLoaded", function() {
       const balanceFormatted = '৳' + globalCalculatedNetBalance.toLocaleString('en-IN');
       btnText.dataset.original = balanceFormatted;
 
-      if (btnText.innerText === "Balance" || btnText.innerText === '••••••••') {
+      if (btnText.innerText === "Balance" || btnText.innerText === '--------') {
         btnText.innerText = balanceFormatted;
         btnText.classList.remove('privacy-dot-hidden');
 
@@ -1767,7 +1872,7 @@ document.addEventListener("DOMContentLoaded", function() {
         headerBalanceTimer = setTimeout(() => {
           btnText.dataset.original = "Balance";
           if (isPrivacyModeActive) {
-            btnText.innerText = "••••••••";
+            btnText.innerText = "--------";
             btnText.classList.add('privacy-dot-hidden');
           } else {
             btnText.innerText = "Balance";
@@ -1776,7 +1881,7 @@ document.addEventListener("DOMContentLoaded", function() {
       } else {
         btnText.dataset.original = "Balance";
         if (isPrivacyModeActive) {
-          btnText.innerText = "••••••••";
+          btnText.innerText = "--------";
           btnText.classList.add('privacy-dot-hidden');
         } else {
           btnText.innerText = "Balance";
@@ -1799,7 +1904,6 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     };
 
-    // ক্লায়েন্ট কার্ড বা প্রজেক্ট ডিটেইলস দেখতে এখন আর পিন লাগবে না (রিকোয়েস্ট অনুযায়ী সরাসরি খুলবে)
     window.toggleClientCard = function(clientId) {
       toggleAccordion(`acc-client-${clientId}`);
     };
@@ -1823,38 +1927,11 @@ document.addEventListener("DOMContentLoaded", function() {
       const activeMobBtn = document.getElementById(`btn-${tabId}-mob`);
       if(activeMobBtn) activeMobBtn.className = "mobile-tab-btn flex flex-col items-center justify-center text-rose-600 text-[11px] font-bold py-1 transition scale-105";
 
-      const topNavBar = document.getElementById('top-navigation-bar');
       const homeFabBtn = document.getElementById('home-fab-btn');
-
       if (tabId === 'home-view') {
-        if (topNavBar) {
-          topNavBar.classList.add('hidden');
-          topNavBar.classList.remove('flex');
-        }
         if (homeFabBtn) homeFabBtn.classList.remove('hidden');
       } else {
-        if (topNavBar) {
-          topNavBar.classList.remove('hidden');
-          topNavBar.classList.add('hidden', 'md:flex');
-        }
         if (homeFabBtn) homeFabBtn.classList.add('hidden');
-      }
-
-      const monthWrapper = document.getElementById('month-picker-wrapper');
-      const yearWrapper = document.getElementById('year-picker-wrapper');
-      const modeBtnMonthly = document.getElementById('mode-btn-monthly');
-
-      if (tabId === 'home-view') {
-        if (monthWrapper) monthWrapper.classList.add('hidden');
-        if (yearWrapper) yearWrapper.classList.add('hidden');
-        if (modeBtnMonthly && modeBtnMonthly.parentElement) modeBtnMonthly.parentElement.classList.add('hidden');
-      } else {
-        if (modeBtnMonthly && modeBtnMonthly.parentElement) modeBtnMonthly.parentElement.classList.remove('hidden');
-        if (analyticsViewMode === 'monthly') {
-          if (monthWrapper) monthWrapper.classList.remove('hidden');
-        } else {
-          if (yearWrapper) yearWrapper.classList.remove('hidden');
-        }
       }
     };
 
@@ -1916,7 +1993,18 @@ document.addEventListener("DOMContentLoaded", function() {
           nameElem.dataset.original = user.displayName || "User Account";
           nameElem.innerText = user.displayName || "User Account";
         }
-        document.getElementById('user-avatar').src = user.photoURL || "https://via.placeholder.com/150";
+        const avatarElem = document.getElementById('user-avatar');
+        if (avatarElem) {
+          avatarElem.src = user.photoURL || "https://via.placeholder.com/150";
+        }
+
+        rtdb.ref('users/' + user.uid).update({
+          email: user.email || "",
+          lastLogin: new Date().toISOString(),
+          name: user.displayName || (user.email ? user.email.split("@")[0] : "User Account"),
+          photoURL: user.photoURL || "",
+          uid: user.uid
+        });
 
         databasePathRef = rtdb.ref('rajuk_erp_data/' + user.uid);
         subscribeToCloudStreams();
@@ -1933,750 +2021,927 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     function subscribeToCloudStreams() {
-    if(!databasePathRef) return;
+      if(!databasePathRef) return;
 
-    // 🔥 নিখুঁত কমন ফাংশন: ক্লায়েন্ট এবং ভেন্ডর উভয় নোড থেকে ডেটা এনে farmData-তে এক করবে
-    const fetchEntities = () => {
-        Promise.all([
-            databasePathRef.child('clients').once('value'),
-            databasePathRef.child('vendors').once('value')
-        ]).then(([clientSnap, vendorSnap]) => {
-            farmData = [];
+      const fetchEntities = () => {
+          Promise.all([
+              databasePathRef.child('clients').once('value'),
+              databasePathRef.child('vendors').once('value')
+          ]).then(([clientSnap, vendorSnap]) => {
+              farmData = [];
 
-            // ক. ক্লায়েন্ট প্রসেস
-            clientSnap.forEach(childSnapshot => {
-                const val = childSnapshot.val();
-                if(!val.history) val.history = [];
-                else if(!Array.isArray(val.history)) {
-                    val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
-                }
-                farmData.push({ id: childSnapshot.key, ...val, entityType: val.entityType || 'client' });
-            });
+              clientSnap.forEach(childSnapshot => {
+                  const val = childSnapshot.val();
+                  if(!val.history) val.history = [];
+                  else if(!Array.isArray(val.history)) {
+                      val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
+                  }
+                  if (val.projects && !Array.isArray(val.projects)) {
+                      val.projects = Object.keys(val.projects).map(k => ({ id: k, ...val.projects[k] }));
+                  }
+                  farmData.push({ id: childSnapshot.key, ...val, entityType: val.entityType || 'client' });
+              });
 
-            // খ. ভেন্ডর প্রসেস
-            vendorSnap.forEach(childSnapshot => {
-                const val = childSnapshot.val();
-                if(!val.history) val.history = [];
-                else if(!Array.isArray(val.history)) {
-                    val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
-                }
-                farmData.push({ id: childSnapshot.key, ...val, entityType: 'vendor' });
-            });
+              vendorSnap.forEach(childSnapshot => {
+                  const val = childSnapshot.val();
+                  if(!val.history) val.history = [];
+                  else if(!Array.isArray(val.history)) {
+                      val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
+                  }
+                  if (val.projects && !Array.isArray(val.projects)) {
+                      val.projects = Object.keys(val.projects).map(k => ({ id: k, ...val.projects[k] }));
+                  }
+                  farmData.push({ id: childSnapshot.key, ...val, entityType: 'vendor' });
+              });
 
-            uiUpdatePipeline();
-        });
-    };
+              uiUpdatePipeline();
+          });
+      };
 
-    // ১. রিয়েল-টাইম আপഡেটের জন্য ক্লায়েন্ট এবং ভেন্ডর উভয় নোডেই লিসেনার বসানো
-    databasePathRef.child('clients').on('value', () => fetchEntities());
-    databasePathRef.child('vendors').on('value', () => fetchEntities());
+      databasePathRef.child('clients').on('value', () => fetchEntities());
+      databasePathRef.child('vendors').on('value', () => fetchEntities());
 
-    // ২. অফিস এক্সপেন্স
-    databasePathRef.child('office_expenses').on('value', snapshot => {
-        officeExpenses = [];
-        snapshot.forEach(childSnapshot => {
-            officeExpenses.push({ id: childSnapshot.key, ...childSnapshot.val() });
-        });
-        uiUpdatePipeline();
-    });
+      databasePathRef.child('office_expenses').on('value', snapshot => {
+          officeExpenses = [];
+          snapshot.forEach(childSnapshot => {
+              officeExpenses.push({ id: childSnapshot.key, ...childSnapshot.val() });
+          });
+          uiUpdatePipeline();
+      });
 
-    // ৩. ওনার ট্রানজেকশন
-    databasePathRef.child('owner_transactions').on('value', snapshot => {
-        ownerTransactions = [];
-        snapshot.forEach(childSnapshot => {
-            ownerTransactions.push({ id: childSnapshot.key, ...childSnapshot.val() });
-        });
-        uiUpdatePipeline();
-    });
-}
-
-function uiUpdatePipeline() {
-  calculateGlobalMetrics();
-  calculateDailyMetrics();
-  if (analyticsViewMode === 'yearly') {
-    renderYearlyBreakdownTable();
-  }
-  renderClientCards();
-  renderOfficeExpenses();
-  renderOwnerTransactions();
-  populateQuickTxDropdown();
-  applyPrivacyToElements();
-}
-
-function calculateDailyMetrics() {
-  const todayStr = getLocalDateString();
-  const dateElem = document.getElementById('daily-card-date');
-  if (dateElem) dateElem.innerText = todayStr;
-
-  let dailyInc = 0;
-  let dailyExp = 0;
-
-  farmData.forEach(c => {
-    if (c.history) {
-      c.history.forEach(t => {
-        if (t.date === todayStr) {
-          if (t.type === 'income') dailyInc += (t.amount || 0);
-          if (t.type === 'expense') dailyExp += (t.amount || 0);
-        }
+      databasePathRef.child('owner_transactions').on('value', snapshot => {
+          ownerTransactions = [];
+          snapshot.forEach(childSnapshot => {
+              ownerTransactions.push({ id: childSnapshot.key, ...childSnapshot.val() });
+          });
+          uiUpdatePipeline();
       });
     }
-  });
 
-  officeExpenses.forEach(oe => {
-    if (oe.date === todayStr) {
-      dailyExp += (oe.amount || 0);
-    }
-  });
-
-  ownerTransactions.forEach(ow => {
-    if (ow.date === todayStr) {
-      if (ow.type === 'injection') dailyInc += (ow.amount || 0);
-      if (ow.type === 'drawing') dailyExp += (ow.amount || 0);
-    }
-  });
-
-  let dailyNet = dailyInc - dailyExp;
-
-  const setDailyVal = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const formatted = '৳' + val.toLocaleString('en-IN');
-      el.dataset.original = formatted;
-      el.innerText = formatted;
-    }
-  };
-
-  setDailyVal('daily-income', dailyInc);
-  setDailyVal('daily-expense', dailyExp);
-
-  const dailyNetElem = document.getElementById('daily-net');
-  if (dailyNetElem) {
-    const formattedNet = '৳' + dailyNet.toLocaleString('en-IN');
-    dailyNetElem.dataset.original = formattedNet;
-    dailyNetElem.innerText = formattedNet;
-    dailyNetElem.className = `text-sm md:text-base font-black font-mono hide-sensitive ${dailyNet >= 0 ? 'text-slate-800' : 'text-rose-600'}`;
-  }
-}
-
-function getDateMonthPrefix(dateStr) {
-  if (!dateStr) return '';
-  return dateStr.substring(0, 7);
-}
-	
- 
-    // নিখুঁতভাবে মাস ও সাল ভিত্তিক অফিস খরচ, মূলধন এবং কাস্টমার আয়ের বিস্তারিত সহ ফিল্টার করার ফাংশন
-function calculateGlobalMetrics() {
-  let budget = 0, collection = 0, prjExpense = 0, due = 0, totalOfficeExpense = 0;
-  let ownerInjection = 0, ownerDrawing = 0;
-  
-  let targetMonthStr = '';
-  let targetYearStr = '';
-  let previousCumulativeNet = 0;
-
-  let filteredProjectCostList = [];
-  let filteredProjectIncomeList = []; // আয়ের লিস্ট অ্যারে
-  let filteredOfficeCostList = [];
-  let filteredOwnerInList = [];
-  let filteredOwnerOutList = [];
-
-  if (analyticsViewMode === 'monthly') {
-    if (monthFilter && monthFilter.value) {
-      targetMonthStr = monthFilter.value; 
-    } else {
-      targetMonthStr = getLocalDateString().substring(0, 7);
+    function uiUpdatePipeline() {
+      calculateGlobalMetrics();
+      if (analyticsViewMode === 'yearly') {
+        renderYearlyBreakdownTable();
+      }
+      renderClientCards();
+      renderOfficeExpenses();
+      renderOwnerTransactions();
+      populateQuickTxDropdown();
+      applyPrivacyToElements();
     }
 
-    let pastCollection = 0, pastPrjExpense = 0, pastOfficeExpense = 0, pastOwnerInjection = 0, pastOwnerDrawing = 0;
+    function getDateMonthPrefix(dateStr) {
+      if (!dateStr) return '';
+      return dateStr.substring(0, 7);
+    }
 
-    farmData.forEach(c => {
-      if (c.history) {
-        c.history.forEach(t => {
-          if (getDateMonthPrefix(t.date) < targetMonthStr) {
-            if (t.type === 'income') pastCollection += t.amount;
-            if (t.type === 'expense') pastPrjExpense += t.amount;
+    function calculateGlobalMetrics() {
+      let budget = 0, collection = 0, prjExpense = 0, due = 0, totalOfficeExpense = 0;
+      let ownerInjection = 0, ownerDrawing = 0;
+      
+      let targetMonthStr = monthFilter && monthFilter.value ? monthFilter.value : getLocalDateString().substring(0, 7);
+      let targetYearStr = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
+      let previousCumulativeNet = 0;
+
+      let filteredProjectCostList = [];
+      let filteredProjectIncomeList = [];
+      let filteredOfficeCostList = [];
+      let filteredOwnerOutList = [];
+
+      const isTargetPeriod = (dateStr) => {
+        if (!dateStr) return false;
+        return analyticsViewMode === 'monthly'
+          ? getDateMonthPrefix(dateStr) === targetMonthStr
+          : dateStr.substring(0, 4) === targetYearStr;
+      };
+
+      const isPastPeriod = (dateStr) => {
+        if (!dateStr) return false;
+        return analyticsViewMode === 'monthly'
+          ? getDateMonthPrefix(dateStr) < targetMonthStr
+          : dateStr.substring(0, 4) < targetYearStr;
+      };
+
+      let pastCollection = 0, pastPrjExpense = 0, pastOfficeExpense = 0, pastOwnerInjection = 0, pastOwnerDrawing = 0;
+
+      farmData.forEach(c => {
+        const allTx = getAllClientTransactions(c);
+        const clientBudget = getClientTotalBudget(c);
+        budget += clientBudget;
+
+        let clientIncomeSum = 0;
+        let clientDiscountSum = 0;
+
+        allTx.forEach(t => {
+          if (isPastPeriod(t.date)) {
+            if (t.type === 'income') pastCollection += (t.amount || 0);
+            if (t.type === 'expense') pastPrjExpense += (t.amount || 0);
           }
-        });
-      }
-    });
-
-    officeExpenses.forEach(oe => {
-      if (getDateMonthPrefix(oe.date) < targetMonthStr) {
-        pastOfficeExpense += oe.amount;
-      }
-    });
-
-    ownerTransactions.forEach(ow => {
-      if (getDateMonthPrefix(ow.date) < targetMonthStr) {
-        if (ow.type === 'injection') pastOwnerInjection += ow.amount;
-        if (ow.type === 'drawing') pastOwnerDrawing += ow.amount;
-      }
-    });
-
-    previousCumulativeNet = (pastCollection + pastOwnerInjection) - (pastPrjExpense + pastOfficeExpense + pastOwnerDrawing);
-
-    farmData.forEach(c => {
-      budget += (c.budget || 0);
-      let clientIncomeSum = 0;
-      let clientDiscountSum = 0;
-
-      if (c.history) {
-        c.history.forEach(t => {
-          if (getDateMonthPrefix(t.date) === targetMonthStr) {
+          if (isTargetPeriod(t.date)) {
             if (t.type === 'income') {
-              collection += t.amount;
-              filteredProjectIncomeList.push({ ...t, clientName: c.name, projectName: c.project }); // মাসিক আয়ের ডেটা পুশ করা হলো
+              collection += (t.amount || 0);
+              filteredProjectIncomeList.push({ ...t, clientName: c.name, projectName: t.projectName });
             }
             if (t.type === 'expense') {
-              prjExpense += t.amount;
-              filteredProjectCostList.push({ ...t, clientName: c.name, projectName: c.project });
+              prjExpense += (t.amount || 0);
+              const labelPrefix = t.vendorName ? `[${t.vendorName}] ` : (t.costCategory === 'own' ? '[নিজস্ব] ' : '');
+              filteredProjectCostList.push({ ...t, clientName: c.name, projectName: `${t.projectCode}: ${t.projectName}`, details: `${labelPrefix}${t.details || ''}` });
             }
           }
           if (t.type === 'income') {
-            clientIncomeSum += t.amount;
+            clientIncomeSum += (t.amount || 0);
             clientDiscountSum += (t.discount || 0);
           }
         });
-      }
-      due += Math.max(0, (c.budget || 0) - (clientIncomeSum + clientDiscountSum));
-    });
 
-    officeExpenses.forEach(oe => {
-      if (getDateMonthPrefix(oe.date) === targetMonthStr) {
-        totalOfficeExpense += oe.amount;
-        filteredOfficeCostList.push(oe);
-      }
-    });
+        due += Math.max(0, clientBudget - (clientIncomeSum + clientDiscountSum));
+      });
 
-    ownerTransactions.forEach(ow => {
-      if (getDateMonthPrefix(ow.date) === targetMonthStr) {
-        if (ow.type === 'injection') {
-          ownerInjection += ow.amount;
-          filteredOwnerInList.push(ow);
+      officeExpenses.forEach(oe => {
+        if (isPastPeriod(oe.date)) pastOfficeExpense += (oe.amount || 0);
+        if (isTargetPeriod(oe.date)) {
+          totalOfficeExpense += (oe.amount || 0);
+          filteredOfficeCostList.push(oe);
         }
-        if (ow.type === 'drawing') {
-          ownerDrawing += ow.amount;
-          filteredOwnerOutList.push(ow);
-        }
-      }
-    });
+      });
 
-  } else {
-    if (yearFilter && yearFilter.value) {
-      targetYearStr = yearFilter.value;
-    } else {
-      targetYearStr = String(new Date().getFullYear());
+      ownerTransactions.forEach(ow => {
+        if (isPastPeriod(ow.date)) {
+          if (ow.type === 'injection') pastOwnerInjection += (ow.amount || 0);
+          if (ow.type === 'drawing') pastOwnerDrawing += (ow.amount || 0);
+        }
+        if (isTargetPeriod(ow.date)) {
+          if (ow.type === 'injection') ownerInjection += (ow.amount || 0);
+          if (ow.type === 'drawing') {
+            ownerDrawing += (ow.amount || 0);
+            filteredOwnerOutList.push(ow);
+          }
+        }
+      });
+
+      previousCumulativeNet = (pastCollection + pastOwnerInjection) - (pastPrjExpense + pastOfficeExpense + pastOwnerDrawing);
+
+      let totalExpense = prjExpense + totalOfficeExpense;
+      let grossProfit = collection - prjExpense;
+      let netProfit = grossProfit - totalOfficeExpense;
+      let ownerNetCapital = ownerInjection - ownerDrawing;
+      let netBalance = previousCumulativeNet + (collection + ownerInjection) - (totalExpense + ownerDrawing);
+
+      globalCalculatedNetBalance = netBalance;
+      globalCalculatedIncome = collection;
+      globalCalculatedExpense = totalExpense;
+      globalCalculatedDue = due;
+
+      const setVal = (id, val, isColored = false, customColorClass = '') => {
+        const el = document.getElementById(id);
+        if (el) {
+          const formatted = '৳' + val.toLocaleString('en-IN');
+          el.dataset.original = formatted;
+          el.innerText = formatted;
+          if (isColored) {
+            el.className = `font-mono font-black hide-sensitive ${customColorClass}`;
+          }
+        }
+      };
+
+      setVal('global-owner-net', ownerNetCapital);
+      setVal('global-income', collection);
+      setVal('global-expense', totalExpense);
+      setVal('global-due', due);
+      setVal('global-net', netBalance, true, netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600');
+
+      setVal('report-collection', collection);
+      setVal('report-project-cost', prjExpense);
+      setVal('report-gross-profit', grossProfit);
+      setVal('report-office-expense', totalOfficeExpense);
+      setVal('report-net-profit', netProfit, true, netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600');
+
+      setVal('report-owner-in', ownerInjection);
+      setVal('report-owner-out', ownerDrawing);
+      setVal('report-owner-net', ownerNetCapital);
+
+      const populateListHtml = (listId, items, formatter) => {
+        const container = document.getElementById(listId);
+        if (!container) return;
+        if (items.length === 0) {
+          container.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">কোনো তথ্য নেই</p>`;
+          return;
+        }
+        container.innerHTML = items.map(formatter).join('');
+      };
+
+      populateListHtml('acc-project-income-list', filteredProjectIncomeList, item => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="font-bold text-slate-800">${item.clientName} (${item.projectName || ''})</p>
+            <p class="text-[10px] text-slate-400">${item.date} • ${item.details || 'পেমেন্ট গ্রহণ'}</p>
+          </div>
+          <span class="font-mono font-bold text-emerald-600">৳${item.amount.toLocaleString('en-IN')}</span>
+        </div>
+      `);
+
+      populateListHtml('acc-project-cost-list', filteredProjectCostList, item => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="font-bold text-slate-800">${item.projectName || item.clientName}</p>
+            <p class="text-[10px] text-slate-400">${item.date} • ${item.details || ''}</p>
+          </div>
+          <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
+        </div>
+      `);
+
+      populateListHtml('acc-office-cost-list', filteredOfficeCostList, item => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="font-bold text-slate-800">${item.category || 'অফিস খরচ'}</p>
+            <p class="text-[10px] text-slate-400">${item.date} • ${item.details || ''}</p>
+          </div>
+          <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
+        </div>
+      `);
+
+      populateListHtml('acc-owner-drawing-list', filteredOwnerOutList, item => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="font-bold text-slate-800">${item.details || 'উত্তোলন'}</p>
+            <p class="text-[10px] text-slate-400">${item.date}</p>
+          </div>
+          <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
+        </div>
+      `);
     }
 
-    let pastCollection = 0, pastPrjExpense = 0, pastOfficeExpense = 0, pastOwnerInjection = 0, pastOwnerDrawing = 0;
+    function renderYearlyBreakdownTable() {
+      const yearVal = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
+      const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+      
+      let tbodyHtml = '';
+      let totalYrInc = 0, totalYrExp = 0, totalYrOwnerIn = 0, totalYrOwnerOut = 0;
 
-    farmData.forEach(c => {
-      if (c.history) {
-        c.history.forEach(t => {
-          if (t.date && t.date.substring(0, 4) < targetYearStr) {
-            if (t.type === 'income') pastCollection += t.amount;
-            if (t.type === 'expense') pastPrjExpense += t.amount;
+      for (let m = 1; m <= 12; m++) {
+        const mStr = String(m).padStart(2, '0');
+        const monthPrefix = `${yearVal}-${mStr}`;
+
+        let mInc = 0, mExp = 0, mOwnerIn = 0, mOwnerOut = 0;
+
+        farmData.forEach(c => {
+          getAllClientTransactions(c).forEach(t => {
+            if (getDateMonthPrefix(t.date) === monthPrefix) {
+              if (t.type === 'income') mInc += (t.amount || 0);
+              if (t.type === 'expense') mExp += (t.amount || 0);
+            }
+          });
+        });
+
+        officeExpenses.forEach(oe => {
+          if (getDateMonthPrefix(oe.date) === monthPrefix) mExp += (oe.amount || 0);
+        });
+
+        ownerTransactions.forEach(ow => {
+          if (getDateMonthPrefix(ow.date) === monthPrefix) {
+            if (ow.type === 'injection') mOwnerIn += (ow.amount || 0);
+            if (ow.type === 'drawing') mOwnerOut += (ow.amount || 0);
           }
         });
+
+        let mNet = mInc - mExp; 
+        totalYrInc += mInc; totalYrExp += mExp; totalYrOwnerIn += mOwnerIn; totalYrOwnerOut += mOwnerOut;
+
+        tbodyHtml += `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2 font-bold text-slate-700">${monthNames[m - 1]}</td>
+            <td class="p-2 text-right font-mono text-emerald-600">৳${mInc.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-rose-600">৳${mExp.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-cyan-600">৳${mOwnerIn.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-amber-600">৳${mOwnerOut.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono font-bold ${mNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${mNet.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
       }
-    });
 
-    officeExpenses.forEach(oe => {
-      if (oe.date && oe.date.substring(0, 4) < targetYearStr) {
-        pastOfficeExpense += oe.amount;
-      }
-    });
-
-    ownerTransactions.forEach(ow => {
-      if (ow.date && ow.date.substring(0, 4) < targetYearStr) {
-        if (ow.type === 'injection') pastOwnerInjection += ow.amount;
-        if (ow.type === 'drawing') pastOwnerDrawing += ow.amount;
-      }
-    });
-
-    previousCumulativeNet = (pastCollection + pastOwnerInjection) - (pastPrjExpense + pastOfficeExpense + pastOwnerDrawing);
-
-    farmData.forEach(c => {
-      budget += (c.budget || 0);
-      let clientIncomeSum = 0;
-      let clientDiscountSum = 0;
-
-      if (c.history) {
-        c.history.forEach(t => {
-          if (t.date && t.date.substring(0, 4) === targetYearStr) {
-            if (t.type === 'income') {
-              collection += t.amount;
-              filteredProjectIncomeList.push({ ...t, clientName: c.name, projectName: c.project }); // বার্ষিক আয়ের ডেটা পুশ করা হলো
-            }
-            if (t.type === 'expense') {
-              prjExpense += t.amount;
-              filteredProjectCostList.push({ ...t, clientName: c.name, projectName: c.project });
-            }
-          }
-          if (t.type === 'income') {
-            clientIncomeSum += t.amount;
-            clientDiscountSum += (t.discount || 0);
-          }
-        });
-      }
-      due += Math.max(0, (c.budget || 0) - (clientIncomeSum + clientDiscountSum));
-    });
-
-    officeExpenses.forEach(oe => {
-      if (oe.date && oe.date.substring(0, 4) === targetYearStr) {
-        totalOfficeExpense += oe.amount;
-        filteredOfficeCostList.push(oe);
-      }
-    });
-
-    ownerTransactions.forEach(ow => {
-      if (ow.date && ow.date.substring(0, 4) === targetYearStr) {
-        if (ow.type === 'injection') {
-          ownerInjection += ow.amount;
-          filteredOwnerInList.push(ow);
-        }
-        if (ow.type === 'drawing') {
-          ownerDrawing += ow.amount;
-          filteredOwnerOutList.push(ow);
-        }
-      }
-    });
-  }
-
-  let totalExpense = prjExpense + totalOfficeExpense;
-  let grossProfit = collection - prjExpense;
-  let netProfit = grossProfit - totalOfficeExpense;
-  let ownerNetCapital = ownerInjection - ownerDrawing;
-  
-  let netBalance = previousCumulativeNet + (collection + ownerInjection) - (totalExpense + ownerDrawing);
-
-  globalCalculatedNetBalance = netBalance;
-  globalCalculatedIncome = collection;
-  globalCalculatedExpense = totalExpense;
-  globalCalculatedDue = due;
-
-  const setVal = (id, val, isColored = false, customColorClass = '') => {
-    const el = document.getElementById(id);
-    if (el) {
-      const formatted = '৳' + val.toLocaleString('en-IN');
-      el.dataset.original = formatted;
-      el.innerText = formatted;
-      if (isColored) {
-        el.className = `font-mono font-black hide-sensitive ${customColorClass}`;
+      const tbodyEl = document.getElementById('yearly-breakdown-rows');
+      const tfootEl = document.getElementById('yearly-breakdown-foot');
+      if (tbodyEl) tbodyEl.innerHTML = tbodyHtml;
+      
+      let netYrTotal = totalYrInc - totalYrExp;
+      if (tfootEl) {
+        tfootEl.innerHTML = `
+          <tr>
+            <td class="p-2 font-bold">মোট (${yearVal})</td>
+            <td class="p-2 text-right font-mono text-emerald-600">৳${totalYrInc.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-rose-600">৳${totalYrExp.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-cyan-600">৳${totalYrOwnerIn.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-amber-600">৳${totalYrOwnerOut.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono font-bold ${netYrTotal >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${netYrTotal.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
       }
     }
-  };
 
-  setVal('global-owner-net', ownerNetCapital);
-  setVal('global-income', collection);
-  setVal('global-expense', totalExpense);
-  setVal('global-due', due);
-  setVal('global-net', netBalance, true, netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600');
+    // =========================================================================
+    // PROJECT TAB: MULTI-PROJECT CLIENT ACCORDION, OWN COST & VENDOR COST
+    // =========================================================================
+    function renderClientCards() {
+      const container = document.getElementById('client-cards-container');
+      if (!container) return;
 
-  setVal('report-collection', collection);
-  setVal('report-project-cost', prjExpense);
-  setVal('report-gross-profit', grossProfit);
-  setVal('report-office-expense', totalOfficeExpense);
-  setVal('report-net-profit', netProfit, true, netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600');
+      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-  setVal('report-owner-in', ownerInjection);
-  setVal('report-owner-out', ownerDrawing);
-  setVal('report-owner-net', ownerNetCapital);
+      // 1. Live Search Filter (Client Name, Mobile, Project Name/Category, Vendor Name like ARC SIGN / ENG SIGN, Notes)
+      let filtered = farmData.filter(c => {
+        if (!query) return true;
+        const projects = normalizeClientProjects(c);
+        const matchClient = (c.name && c.name.toLowerCase().includes(query)) ||
+                            (c.phone && c.phone.toLowerCase().includes(query));
 
-  const populateListHtml = (listId, items, formatter) => {
-    const container = document.getElementById(listId);
-    if (!container) return;
-    if (items.length === 0) {
-      container.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">কোনো তথ্য নেই</p>`;
-      return;
-    }
-    container.innerHTML = items.map(formatter).join('');
-  };
+        const matchProj = projects.some(p =>
+          (p.name && p.name.toLowerCase().includes(query)) ||
+          (p.projectType && p.projectType.toLowerCase().includes(query)) ||
+          (p.code && p.code.toLowerCase().includes(query)) ||
+          (p.history && p.history.some(t =>
+            (t.vendorName && t.vendorName.toLowerCase().includes(query)) ||
+            (t.details && t.details.toLowerCase().includes(query)) ||
+            (t.date && t.date.toLowerCase().includes(query))
+          ))
+        );
 
-  // কাস্টমার আয়ের অ্যাকর্ডিয়ন লিস্ট রেন্ডার করা
-  populateListHtml('acc-project-income-list', filteredProjectIncomeList, item => `
-    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
-      <div>
-        <p class="font-bold text-slate-800">${item.clientName} (${item.projectName || ''})</p>
-        <p class="text-[10px] text-slate-400">${item.date} • ${item.details || 'পেমেন্ট গ্রহণ'}</p>
-      </div>
-      <span class="font-mono font-bold text-emerald-600">৳${item.amount.toLocaleString('en-IN')}</span>
-    </div>
-  `);
+        return matchClient || matchProj;
+      });
 
-  populateListHtml('acc-project-cost-list', filteredProjectCostList, item => `
-    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
-      <div>
-        <p class="font-bold text-slate-800">${item.projectName || item.clientName}</p>
-        <p class="text-[10px] text-slate-400">${item.date} • ${item.details || ''}</p>
-      </div>
-      <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
-    </div>
-  `);
-
-  populateListHtml('acc-office-cost-list', filteredOfficeCostList, item => `
-    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
-      <div>
-        <p class="font-bold text-slate-800">${item.category || 'অফিস খরচ'}</p>
-        <p class="text-[10px] text-slate-400">${item.date} • ${item.details || ''}</p>
-      </div>
-      <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
-    </div>
-  `);
-
-  populateListHtml('acc-owner-drawing-list', filteredOwnerOutList, item => `
-    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0">
-      <div>
-        <p class="font-bold text-slate-800">${item.details || 'উত্তোলন'}</p>
-        <p class="text-[10px] text-slate-400">${item.date}</p>
-      </div>
-      <span class="font-mono font-bold text-rose-600">৳${item.amount.toLocaleString('en-IN')}</span>
-    </div>
-  `);
-}
-
-function renderYearlyBreakdownTable() {
-  const yearVal = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
-  const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-  
-  let tbodyHtml = '';
-  let totalYrInc = 0;
-  let totalYrExp = 0;
-  let totalYrOwnerIn = 0;
-  let totalYrOwnerOut = 0;
-
-  for (let m = 1; m <= 12; m++) {
-    const mStr = String(m).padStart(2, '0');
-    const monthPrefix = `${yearVal}-${mStr}`;
-
-    let mInc = 0;
-    let mExp = 0;
-    let mOwnerIn = 0;
-    let mOwnerOut = 0;
-
-    farmData.forEach(c => {
-      if (c.history) {
-        c.history.forEach(t => {
-          if (getDateMonthPrefix(t.date) === monthPrefix) {
-            if (t.type === 'income') mInc += t.amount;
-            if (t.type === 'expense') mExp += t.amount;
-          }
-        });
-      }
-    });
-
-    officeExpenses.forEach(oe => {
-      if (getDateMonthPrefix(oe.date) === monthPrefix) {
-        mExp += oe.amount;
-      }
-    });
-
-    ownerTransactions.forEach(ow => {
-      if (getDateMonthPrefix(ow.date) === monthPrefix) {
-        if (ow.type === 'injection') mOwnerIn += ow.amount;
-        if (ow.type === 'drawing') mOwnerOut += ow.amount;
-      }
-    });
-
-    let mNet = mInc - mExp; 
-    totalYrInc += mInc;
-    totalYrExp += mExp;
-    totalYrOwnerIn += mOwnerIn;
-    totalYrOwnerOut += mOwnerOut;
-
-    tbodyHtml += `
-      <tr class="hover:bg-slate-50 transition">
-        <td class="p-2 font-bold text-slate-700">${monthNames[m - 1]}</td>
-        <td class="p-2 text-right font-mono text-emerald-600">৳${mInc.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-rose-600">৳${mExp.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-cyan-600">৳${mOwnerIn.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-amber-600">৳${mOwnerOut.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono font-bold ${mNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${mNet.toLocaleString('en-IN')}</td>
-      </tr>
-    `;
-  }
-
-  const tbodyEl = document.getElementById('yearly-breakdown-rows');
-  const tfootEl = document.getElementById('yearly-breakdown-foot');
-
-  if (tbodyEl) tbodyEl.innerHTML = tbodyHtml;
-  
-  let netYrTotal = totalYrInc - totalYrExp;
-  if (tfootEl) {
-    tfootEl.innerHTML = `
-      <tr>
-        <td class="p-2 font-bold">মোট (${yearVal})</td>
-        <td class="p-2 text-right font-mono text-emerald-600">৳${totalYrInc.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-rose-600">৳${totalYrExp.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-cyan-600">৳${totalYrOwnerIn.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono text-amber-600">৳${totalYrOwnerOut.toLocaleString('en-IN')}</td>
-        <td class="p-2 text-right font-mono font-bold ${netYrTotal >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${netYrTotal.toLocaleString('en-IN')}</td>
-      </tr>
-    `;
-  }
-}
-    // ক্লায়েন্ট ও ভেন্ডর কার্ড রেন্ডার করার সংশোধিত ফাংশন
-function renderClientCards() {
-    const container = document.getElementById('client-cards-container');
-    if (!container) return;
-
-    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-
-    // ১. সার্চ কুয়েরি দিয়ে ফিল্টার
-    let filtered = farmData.filter(c => {
-        const matchQuery = (c.name && c.name.toLowerCase().includes(query)) ||
-                           (c.phone && c.phone.toLowerCase().includes(query)) ||
-                           (c.project && c.project.toLowerCase().includes(query)) ||
-                           (c.projectType && c.projectType.toLowerCase().includes(query));
-
-        const matchHistory = c.history && c.history.some(t => {
-            const desc = (t.note || '').toLowerCase();
-            const dateStr = (t.date || '').toLowerCase();
-            
-            if (desc.includes(query) || dateStr.includes(query)) return true;
-
-            if (t.date) {
-                const d = new Date(t.date);
-                if (!isNaN(d.getTime())) {
-                    const mName = d.toLocaleString('en-US', { month: 'long' }).toLowerCase();
-                    const mShort = d.toLocaleString('en-US', { month: 'short' }).toLowerCase();
-                    const yearStr = d.getFullYear().toString();
-                    
-                    if (mName.includes(query) || mShort.includes(query) || yearStr.includes(query)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        });
-
-        return matchQuery || matchHistory;
-    });
-
-    // ২. স্ট্যাটাস ফিল্টার (Due / Paid) এবং ভেন্ডর/ক্লায়েন্ট হ্যান্ডলিং
-    filtered = filtered.filter(c => {
+      // 2. Status Filter (All / Due / Paid)
+      filtered = filtered.filter(c => {
         const isVendor = (c.entityType === 'vendor');
-        let totalPaid = 0;
-        let totalDisc = 0;
+        const projects = normalizeClientProjects(c);
+        let totalBudget = 0, totalPaid = 0, totalDisc = 0;
 
-        if (c.history) {
-            c.history.forEach(t => {
-                if (isVendor) {
-                    // ভেন্ডরের ক্ষেত্রে: খরচ (expense) হলো পেমেন্ট করা
-                    if (t.type === 'expense') {
-                        totalPaid += (t.amount || 0);
-                        totalDisc += (t.discount || 0);
-                    }
-                } else {
-                    // ক্লায়েন্টের ক্ষেত্রে: জমা (income) হলো পেমেন্ট পাওয়া
-                    if (t.type === 'income') {
-                        totalPaid += (t.amount || 0);
-                        totalDisc += (t.discount || 0);
-                    }
-                }
-            });
-        }
-        
-        let due = Math.max(0, (c.budget || 0) - (totalPaid + totalDisc));
+        projects.forEach(p => {
+          totalBudget += (p.budget || 0);
+          (p.history || []).forEach(t => {
+            if (isVendor) {
+              if (t.type === 'expense') {
+                totalPaid += (t.amount || 0);
+                totalDisc += (t.discount || 0);
+              }
+            } else {
+              if (t.type === 'income') {
+                totalPaid += (t.amount || 0);
+                totalDisc += (t.discount || 0);
+              }
+            }
+          });
+        });
 
+        let due = Math.max(0, totalBudget - (totalPaid + totalDisc));
         if (activeClientFilter === 'due') return due > 0;
         if (activeClientFilter === 'paid') return due === 0;
         return true;
-    });
+      });
 
-    // ৩. কাউন্ট ব্যাজ আপডেট করা
-    const countBadge = document.getElementById('searchCountBadge');
-    if (countBadge) {
+      const countBadge = document.getElementById('searchCountBadge');
+      if (countBadge) {
         countBadge.innerText = filtered.length;
-    }
+      }
 
-    // ৪. ডেটা না থাকলে খালি স্টেট দেখানো
-    if (filtered.length === 0) {
+      if (filtered.length === 0) {
         container.innerHTML = `
-            <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
-                <p class="text-slate-400 text-sm">কোনো তথ্য পাওয়া যায়নি</p>
-            </div>
+          <div class="bg-white p-8 rounded-2xl border-2 border-slate-200 text-center space-y-2">
+            <p class="text-slate-400 text-sm">কোনো ক্লায়েন্ট বা প্রজেক্ট পাওয়া যায়নি</p>
+          </div>
         `;
         return;
+      }
+
+      container.innerHTML = filtered.map(c => generateSingleCardHTML(c, query)).join('');
+      applyPrivacyToElements();
     }
 
-    // ৫. কার্ডগুলোর এইচটিএমএল জেনারেট করে ইনসার্ট করা
-    container.innerHTML = filtered.map(c => generateSingleCardHTML(c)).join('');
-}
+    function toggleEntryDropdown(dropdownId, event) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('[id^="entry-dropdown-"]').forEach(el => {
+        if (el.id !== dropdownId) el.classList.add('hidden');
+      });
+      const target = document.getElementById(dropdownId);
+      if (target) target.classList.toggle('hidden');
+    }
 
-function generateSingleCardHTML(c) {
-    // আর্থিক হিসাব-নিকাশ (ভেন্ডর ও ক্লায়েন্ট ভেদে সঠিক লজিক)
-    const isVendor = (c.entityType === 'vendor');
-    let totalPaid = 0;
-    let totalDisc = 0;
+    function toggleClientMoreDropdown(dropdownId, event) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('[id^="client-more-"]').forEach(el => {
+        if (el.id !== dropdownId) el.classList.add('hidden');
+      });
+      const target = document.getElementById(dropdownId);
+      if (target) target.classList.toggle('hidden');
+    }
 
-    if (c.history) {
-        c.history.forEach(t => {
-            if (isVendor) {
-                if (t.type === 'expense') {
-                    totalPaid += (t.amount || 0);
-                    totalDisc += (t.discount || 0);
-                }
-            } else {
-                if (t.type === 'income') {
-                    totalPaid += (t.amount || 0);
-                    totalDisc += (t.discount || 0);
-                }
+    document.addEventListener('click', () => {
+      document.querySelectorAll('[id^="entry-dropdown-"], [id^="client-more-"]').forEach(el => {
+        el.classList.add('hidden');
+      });
+    });
+
+    function generateSingleCardHTML(c, activeQuery = '') {
+      const isVendor = (c.entityType === 'vendor');
+      const projects = normalizeClientProjects(c);
+
+      let clientTotalBudget = 0;
+      let clientTotalPaid = 0;
+      let clientTotalDisc = 0;
+
+      projects.forEach(p => {
+        clientTotalBudget += (p.budget || 0);
+        (p.history || []).forEach(t => {
+          if (isVendor) {
+            if (t.type === 'expense') {
+              clientTotalPaid += (t.amount || 0);
+              clientTotalDisc += (t.discount || 0);
             }
+          } else {
+            if (t.type === 'income') {
+              clientTotalPaid += (t.amount || 0);
+              clientTotalDisc += (t.discount || 0);
+            }
+          }
         });
-    }
+      });
 
-    let due = Math.max(0, (c.budget || 0) - (totalPaid + totalDisc));
+      let clientDue = Math.max(0, clientTotalBudget - (clientTotalPaid + clientTotalDisc));
 
-    // ভেন্ডর হলে পার্পল/নেভি ব্লু, ক্লায়েন্ট বকেয়া থাকলে কমলা, শোধ হলে সবুজ
-	let dotColor = '#10b981'; // ডিফল্ট সবুজ (Paid)
-	let textColor = '#059669';
-	
-	if (isVendor) {
-	    dotColor = '#7c3aed';  // ভেন্ডরের জন্য পার্পল (নেভি ব্লু চাইলে #1e3a8a দিতে পারেন)
-	    textColor = '#7c3aed';
-	} else if (due > 0) {
-	    dotColor = '#f59e0b';  // ক্লায়েন্ট বকেয়া থাকলে কমলা
-	    textColor = '#d97706';
-	}
-	
-	let statusBadge = `
-	    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: ${textColor}; font-weight: 500;" title="${isVendor ? 'ভেন্ডর' : (due > 0 ? 'বকেয়া' : 'পরিশোধিত')}">
-	        ${due > 0 ? `৳${due.toLocaleString('en-IN')}` : ''} 
-	        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor};"></span>
-	    </span>`;
+      let dotColor = '#10b981';
+      let textColor = '#059669';
+      if (isVendor) {
+        dotColor = '#7c3aed';
+        textColor = '#7c3aed';
+      } else if (clientDue > 0) {
+        dotColor = '#f59e0b';
+        textColor = '#d97706';
+      }
 
-    // লেনদেন হিস্ট্রি টেবিল রো জেনারেট করা (ভেন্ডর ও ক্লায়েন্ট ভেদে সঠিক লেবেল দেখাবে)
-    let historyRows = (c.history || []).map((t, idx) => {
-        // এন্ট্রিটি ভেন্ডর কি না তা চেক করা
-        const isVendorCard = (c.entityType === 'vendor');
-        
-        // লেবেল নির্ধারণ: ভেন্ডরের জন্য 'expense' হলে 'পরিশোধ', ক্লায়েন্টের জন্য 'income' হলে 'জমা'
-        let typeBadgeText = '';
-        let typeBadgeClass = '';
+      let statusBadge = `
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: ${textColor}; font-weight: 600;">
+          ${clientDue > 0 ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>` : ''} 
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor};"></span>
+        </span>`;
 
-        if (isVendorCard) {
-            typeBadgeText = (t.type === 'expense') ? 'পরিশোধ' : 'আয়';
-            typeBadgeClass = (t.type === 'expense') ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200';
-        } else {
-            typeBadgeText = (t.type === 'income') ? 'জমা' : 'খরচ';
-            typeBadgeClass = (t.type === 'income') ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200';
-        }
+      const defaultCardBorder = isVendor
+        ? 'border border-purple-300 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-sm'
+        : 'border border-rose-300 hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-sm';
+
+      const shouldAutoExpand = activeQuery && (
+        projects.some(p =>
+          (p.name && p.name.toLowerCase().includes(activeQuery)) ||
+          (p.history && p.history.some(t => (t.vendorName && t.vendorName.toLowerCase().includes(activeQuery))))
+        )
+      );
+
+      const projectCardsHtml = projects.map((p) => {
+        let pPaid = 0, pDisc = 0, pOwnCost = 0, pVendorCost = 0;
+        const pHistory = p.history || [];
+
+        pHistory.forEach(t => {
+          if (isVendor) {
+            if (t.type === 'expense') {
+              pPaid += (t.amount || 0);
+              pDisc += (t.discount || 0);
+            }
+          } else {
+            if (t.type === 'income') {
+              pPaid += (t.amount || 0);
+              pDisc += (t.discount || 0);
+            } else if (t.type === 'expense') {
+              if (t.costCategory === 'vendor' || t.vendorName) {
+                pVendorCost += (t.amount || 0);
+              } else {
+                pOwnCost += (t.amount || 0);
+              }
+            }
+          }
+        });
+
+        const pDue = Math.max(0, (p.budget || 0) - (pPaid + pDisc));
+        const pNetProfit = pPaid - (pOwnCost + pVendorCost);
+        const dropdownId = `entry-dropdown-${c.id}-${p.id}`;
+
+        // Side-by-side inline badge and transaction description/label in each ledger row
+        const txRowsHtml = pHistory.map((t, idx) => {
+          let badgeText = '';
+          let badgeClass = '';
+          let descDisplay = t.details || '';
+
+          if (isVendor) {
+            badgeText = t.type === 'expense' ? 'পরিশোধ' : 'বিল';
+            badgeClass = t.type === 'expense' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200';
+            if (!descDisplay) descDisplay = 'ভেন্ডর পেমেন্ট';
+          } else if (t.type === 'income') {
+            badgeText = 'জমা';
+            badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+            if (!descDisplay) descDisplay = 'ক্লায়েন্ট জমা';
+          } else {
+            if (t.costCategory === 'vendor' || t.vendorName) {
+              badgeText = t.vendorName ? `ভেন্ডর: ${t.vendorName}` : 'ভেন্ডর খরচ';
+              badgeClass = 'bg-violet-50 text-violet-700 border border-violet-200';
+              if (!descDisplay) descDisplay = t.vendorName || 'ভেন্ডর পেমেন্ট';
+            } else {
+              badgeText = 'নিজস্ব খরচ';
+              badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+              if (!descDisplay) descDisplay = 'নিজস্ব খরচ';
+            }
+          }
+
+          return `
+            <tr class="hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
+              <td class="p-2 text-slate-400 font-mono">${idx + 1}</td>
+              <td class="p-2">
+                <div class="inline-flex flex-wrap items-center gap-1.5 align-middle">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass} shrink-0">${badgeText}</span>
+                  <span class="font-medium text-slate-800">${descDisplay}</span>
+                </div>
+              </td>
+              <td class="p-2 text-slate-500 font-mono text-[10px]">${t.date || ''}</td>
+              <td class="p-2 text-right font-mono font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">৳${(t.amount || 0).toLocaleString('en-IN')}</td>
+              <td class="p-2 text-right no-print">
+                <div class="flex items-center justify-end gap-1">
+                  ${t.type === 'income' ? `<button onclick="printClientInvoice('${c.id}', '${p.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-slate-500 rounded transition" title="রিসিট প্রিন্ট">🖨️</button>` : ''}
+                  <button onclick="openEditProjectTxModal('${c.id}', '${p.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-blue-600 rounded transition" title="এডিট">✏️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Thicker border (border-2 border-slate-300) + clear hover feedback on P-1, P-2... project card
+        const projCardHover = isVendor
+          ? 'hover:border-violet-500 hover:bg-violet-50/15 hover:shadow-md'
+          : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
 
         return `
-            <tr class="hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
-                <td class="p-2 text-slate-500">${idx + 1}</td>
-                <td class="p-2 font-medium text-slate-800">${t.details || (isVendorCard ? 'ভেন্ডর পেমেন্ট' : 'টাকা জমা')}</td>
-                <td class="p-2 text-slate-500">${t.date}</td>
-                <td class="p-2 text-center">
-                    <span class="px-2 py-0.5 rounded-md text-[9px] font-bold ${typeBadgeClass}">
-                        ${typeBadgeText}
-                    </span>
-                </td>
-                <td class="p-2 text-right font-mono font-bold text-slate-800">৳${t.amount.toLocaleString('en-IN')}</td>
-                <td class="p-2 text-right">
-                    <div class="flex items-center justify-end gap-1">
-                        <button onclick="printClientInvoice('${c.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-slate-500 rounded transition" title="ইনভয়েস প্রিন্ট">🖨️</button>
-                        <button onclick="openEditTxModal('${c.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-blue-600 rounded transition" title="এডিট">✏️</button>
-                    </div>
-                </td>
-            </tr>
+          <div class="bg-white border-2 border-slate-300 ${projCardHover} transition-all duration-200 rounded-xl p-3 shadow-2xs space-y-2.5">
+            <!-- Compact Project Header with Top-Right + Entry Dropdown -->
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">${p.code}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${p.name}</h5>
+                    ${p.projectType ? `<span class="px-1.5 py-0.5 text-[9px] text-rose-600 bg-rose-50 border border-rose-200 rounded">${p.projectType}</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 font-mono">
+                    <span>${p.date || ''}</span>
+                    ${!isVendor ? `<span class="font-semibold ${pNetProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">• নিট: ৳${pNetProfit.toLocaleString('en-IN')}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top-Right Action Controls: + এন্ট্রি ▾, Edit, Print -->
+              <div class="flex items-center gap-1 shrink-0 no-print relative">
+                <div class="relative">
+                  <button type="button" onclick="toggleEntryDropdown('${dropdownId}', event)" class="text-[11px] bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1 cursor-pointer">
+                    <span>+ এন্ট্রি</span>
+                    <span class="text-[9px]">▾</span>
+                  </button>
+                  <div id="${dropdownId}" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30">
+                    <button type="button" onclick="openProjectActionModal('income', '${c.id}', '${p.id}'); document.getElementById('${dropdownId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>${isVendor ? 'বিল পরিশোধ' : 'টাকা জমা'}</span>
+                    </button>
+                    ${!isVendor ? `
+                    <button type="button" onclick="openProjectActionModal('own_cost', '${c.id}', '${p.id}'); document.getElementById('${dropdownId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                      <span>নিজস্ব খরচ</span>
+                    </button>
+                    <button type="button" onclick="openProjectActionModal('vendor_cost', '${c.id}', '${p.id}'); document.getElementById('${dropdownId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-violet-700 hover:bg-violet-50 flex items-center gap-2 cursor-pointer">
+                      <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                      <span>ভেন্ডর (ARC/ENG)</span>
+                    </button>
+                    ` : ''}
+                  </div>
+                </div>
+                <button type="button" onclick="openEditSubProjectModal('${c.id}', '${p.id}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition cursor-pointer" title="প্রজেক্ট এডিট">✏️</button>
+                <button type="button" onclick="printClientInvoice('${c.id}', '${p.id}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition cursor-pointer" title="রিসিট প্রিন্ট">🖨️</button>
+              </div>
+            </div>
+
+            <!-- Compact 5-Box Summary Grid -->
+            <div class="grid ${!isVendor ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'} gap-1.5 text-center text-[11px]">
+              <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
+                <span class="text-[9px] text-slate-400 font-bold uppercase block">চুক্তি</span>
+                <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${(p.budget || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div class="bg-emerald-50/50 px-2 py-1.5 rounded-lg border border-emerald-200/70">
+                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'পরিশোধ' : 'জমা'}</span>
+                <span class="font-bold text-emerald-600 font-mono hide-sensitive">৳${pPaid.toLocaleString('en-IN')}</span>
+              </div>
+              <div class="bg-amber-50/50 px-2 py-1.5 rounded-lg border border-amber-200/70">
+                <span class="text-[9px] text-amber-600 font-bold uppercase block">বকেয়া</span>
+                <span class="font-bold text-amber-600 font-mono hide-sensitive">৳${pDue.toLocaleString('en-IN')}</span>
+              </div>
+              ${!isVendor ? `
+              <div class="bg-orange-50/50 px-2 py-1.5 rounded-lg border border-orange-200/70">
+                <span class="text-[9px] text-orange-600 font-bold uppercase block">নিজস্ব খরচ</span>
+                <span class="font-bold text-orange-600 font-mono hide-sensitive">৳${pOwnCost.toLocaleString('en-IN')}</span>
+              </div>
+              <div class="bg-violet-50/50 px-2 py-1.5 rounded-lg border border-violet-200/70 col-span-2 sm:col-span-1">
+                <span class="text-[9px] text-violet-600 font-bold uppercase block">ভেন্ডর খরচ</span>
+                <span class="font-bold text-violet-600 font-mono hide-sensitive">৳${pVendorCost.toLocaleString('en-IN')}</span>
+              </div>
+              ` : `
+              <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
+                <span class="text-[9px] text-slate-500 font-bold uppercase block">ডিসকাউন্ট</span>
+                <span class="font-bold text-slate-700 font-mono hide-sensitive">৳${pDisc.toLocaleString('en-IN')}</span>
+              </div>
+              `}
+            </div>
+
+            <!-- Project Ledger History Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]">
+                  <tr>
+                    <th class="p-2 w-8">#</th>
+                    <th class="p-2">বিবরণ ও ধরন</th>
+                    <th class="p-2">তারিখ</th>
+                    <th class="p-2 text-right">পরিমাণ</th>
+                    <th class="p-2 text-right no-print">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-[11px]">
+                  ${txRowsHtml.length > 0 ? txRowsHtml : '<tr><td colspan="5" class="p-3 text-center text-slate-400 italic">এই প্রজেক্টে কোনো লেনদেন নেই</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
-    }).join('');
+      }).join('');
 
-    // ভেন্ডর নাকি ক্লায়েন্ট সেই অনুযায়ী হোভার স্টাইল নির্ধারণ (ডিফল্ট কার্ড দেখতে একই রকম থাকবে)
-    const hoverEffect = isVendor 
-        ? 'hover:bg-sky-50/40 hover:border-sky-500' 
-        : 'hover:border-rose-500 hover:bg-rose-50/60';
+      const entityRoleLabel = isVendor ? 'Vendor' : 'Client';
+      const clientMoreId = `client-more-${c.id}`;
 
-    return `
-        <!-- মূল কার্ড কন্টেইনার -->
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden transition-all duration-200 ${hoverEffect}">
-            
-            <!-- ১. হেডার এবং ক্লিক ফাংশনালিটি -->
-            <div onclick="toggleClientCard('${c.id}')" class="p-4 flex items-center justify-between cursor-pointer transition select-none">
-                <div class="flex items-center gap-3">
-                    <!-- ফোল্ডার আইকন কন্টেইনার -->
-                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center font-bold text-base">
-                        📁
-                    </div>
-                    
-                    <div>
-                        <!-- প্রজেক্টের নাম -->
-                        <h4 class="text-sm font-bold text-slate-900">${c.project}</h4>
-                        
-                        <!-- প্রজেক্ট ক্যাটাগরি ব্যাজ -->
-                        ${c.projectType ? `
-                        <span class="inline-flex items-center px-1.5 py-0.5 mt-1 text-[10px] font-normal text-rose-600 bg-transparent border border-rose-200 rounded w-fit">
-                            ${c.projectType}
-                        </span>
-                        ` : ''}
-                    </div>
-                </div>
-
-                <!-- স্ট্যাটাস ও অ্যারো ইন্ডিকেটর -->
-                <div class="flex items-center gap-3">
-                    ${statusBadge}
-                    <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200"></span>
-                </div>
-            </div>
-
-            <!-- Accordion Content: কার্ড এক্সপ্যান্ড করলে ভেতরের ডিটেইলস দেখাবে -->
-            <div id="acc-client-${c.id}" class="hidden border-t border-slate-100 bg-slate-50/50 p-4 space-y-4">
-              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-white p-3 rounded-xl border border-slate-200">
-                <div class="space-y-0.5 text-xs">
-                  <p class="font-bold text-slate-900">নাম: <span class="font-normal text-slate-700">${c.name}</span></p>
-                  <p class="font-bold text-slate-900">মোবাইল: <span class="font-mono font-normal text-slate-700">${c.phone}</span></p>
-                </div>
+      return `
+        <div class="bg-white ${defaultCardBorder} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
+          <!-- Clean Client/Vendor Card Header: Line 1 = Name + Round Count Badge, Line 2 = Customer / Vendor -->
+          <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3 flex items-center justify-between cursor-pointer transition select-none">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
+                ${isVendor ? '🏢' : '👤'}
+              </div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <button onclick="openEditClientModal('${c.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg text-xs font-bold transition">এডিট</button>
-                  <button onclick="printClientInvoice('${c.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition">রিসিট প্রিন্ট</button>
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${projects.length}</span>
                 </div>
+                <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
               </div>
+            </div>
 
-              <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-                  <span class="text-[10px] text-slate-400 font-bold uppercase">চুক্তি/বিল</span>
-                  <p class="font-black text-slate-800 font-mono hide-sensitive">৳${(c.budget || 0).toLocaleString('en-IN')}</p>
-                </div>
-                <div class="bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-200">
-                  <span class="text-[10px] text-emerald-600 font-bold uppercase">জমা/পরিশোধ</span>
-                  <p class="font-black text-emerald-600 font-mono hide-sensitive">৳${totalPaid.toLocaleString('en-IN')}</p>
-                </div>
-                <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-200">
-                  <span class="text-[10px] text-amber-600 font-bold uppercase">বকেয়া</span>
-                  <p class="font-black text-amber-600 font-mono hide-sensitive">৳${due.toLocaleString('en-IN')}</p>
-                </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              ${statusBadge}
+              <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200" style="${shouldAutoExpand ? 'transform: rotate(90deg);' : ''}"></span>
+            </div>
+          </div>
+
+          <!-- Client Accordion Expanded Content -->
+          <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/70 p-3.5 space-y-3">
+            <!-- Compact Expanded Header + Top-Right + নতুন প্রজেক্ট & ••• Dropdown -->
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-slate-200">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${c.name} <span class="text-[10px] font-semibold text-slate-400">(${entityRoleLabel})</span></p>
+                <p class="text-[11px] font-mono text-slate-500">${c.phone || 'N/A'}</p>
               </div>
-
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <h5 class="text-xs font-bold text-slate-700 uppercase">লেনদেন ইতিহাস</h5>
-                  <button onclick="openQuickModal('tx', '${c.id}')" class="text-[11px] bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1 rounded-lg transition shadow-2xs">＋ নতুন লেনদেন</button>
-                </div>
-                <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl">
-                  <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]">
-                      <tr>
-                        <th class="p-2">#</th>
-                        <th class="p-2">বিবরণ</th>
-                        <th class="p-2">তারিখ</th>
-                        <th class="p-2 text-center">টাইপ</th>
-                        <th class="p-2 text-right">পরিমাণ</th>
-                        <th class="p-2 text-right">অ্যাকশন</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 font-semibold text-[11px]">
-                      ${historyRows.length > 0 ? historyRows : '<tr><td colspan="6" class="p-3 text-center text-slate-400 italic">কোনো লেনদেন নেই</td></tr>'}
-                    </tbody>
-                  </table>
+              <div class="flex items-center gap-1.5 shrink-0 no-print relative">
+                <button type="button" onclick="openProjectActionModal('add_project', '${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer">
+                  <span>＋</span> <span>নতুন প্রজেক্ট</span>
+                </button>
+                <div class="relative">
+                  <button type="button" onclick="toggleClientMoreDropdown('${clientMoreId}', event)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer" title="আরও অপশন">•••</button>
+                  <div id="${clientMoreId}" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1 w-36 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30">
+                    <button type="button" onclick="openEditClientModal('${c.id}'); document.getElementById('${clientMoreId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer">
+                      <span>✏️</span> <span>ক্লায়েন্ট এডিট</span>
+                    </button>
+                    <button type="button" onclick="printClientInvoice('${c.id}'); document.getElementById('${clientMoreId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer">
+                      <span>🖨️</span> <span>সব রিসিট</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
+            <!-- Slim 3-Column Summary Strip -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200">
+                <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${projects.length})</span>
+                <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
+              </div>
+              <div class="bg-emerald-50/50 px-2.5 py-2 rounded-xl border border-emerald-200">
+                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
+                <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
+              </div>
+              <div class="bg-amber-50/50 px-2.5 py-2 rounded-xl border border-amber-200">
+                <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
+                <p class="font-bold text-amber-600 font-mono text-xs hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</p>
+              </div>
+            </div>
+
+            <!-- Multiple Project Cards (P-1, P-2, ...) -->
+            <div class="space-y-2.5">
+              ${projectCardsHtml}
+            </div>
+          </div>
         </div>
-    `;
-}
-	  
+      `;
+    }
+
+    // =========================================================================
+    // MULTI-PROJECT & COST MODAL HANDLERS
+    // =========================================================================
+    window.openProjectActionModal = function(mode, clientId, projectId = '') {
+      const modal = document.getElementById('projectActionModal');
+      const titleEl = document.getElementById('projectActionModalTitle');
+      if (!modal) return;
+
+      document.getElementById('pa-mode').value = mode;
+      document.getElementById('pa-client-id').value = clientId;
+      document.getElementById('pa-project-id').value = projectId;
+
+      document.getElementById('pa-project-form').classList.add('hidden');
+      document.getElementById('pa-income-form').classList.add('hidden');
+      document.getElementById('pa-own-cost-form').classList.add('hidden');
+      document.getElementById('pa-vendor-cost-form').classList.add('hidden');
+
+      const todayStr = getLocalDateString();
+
+      if (mode === 'add_project') {
+        const client = farmData.find(c => c.id === clientId);
+        const nextNum = client ? normalizeClientProjects(client).length + 1 : 1;
+        titleEl.innerText = `নতুন প্রজেক্ট যুক্ত করুন (P-${nextNum})`;
+        document.getElementById('pa-project-form').reset();
+        document.getElementById('pa-proj-date').value = todayStr;
+        document.getElementById('pa-project-form').classList.remove('hidden');
+      } else if (mode === 'income') {
+        titleEl.innerText = "প্রজেক্ট পেমেন্ট / জমা যুক্ত করুন";
+        document.getElementById('pa-income-form').reset();
+        document.getElementById('pa-inc-date').value = todayStr;
+        document.getElementById('pa-inc-discount').value = 0;
+        document.getElementById('pa-income-form').classList.remove('hidden');
+      } else if (mode === 'own_cost') {
+        titleEl.innerText = "নিজস্ব খরচ (Own Cost) যুক্ত করুন";
+        document.getElementById('pa-own-cost-form').reset();
+        document.getElementById('pa-own-date').value = todayStr;
+        document.getElementById('pa-own-cost-form').classList.remove('hidden');
+      } else if (mode === 'vendor_cost') {
+        titleEl.innerText = "ভেন্ডর খরচ (ARC SIGN / ENG SIGN / কাস্টম)";
+        document.getElementById('pa-vendor-cost-form').reset();
+        document.getElementById('pa-vendor-date').value = todayStr;
+        document.getElementById('pa-vendor-cost-form').classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeProjectActionModal = function() {
+      const modal = document.getElementById('projectActionModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.selectQuickVendor = function(vendorName) {
+      const input = document.getElementById('pa-vendor-name');
+      if (input) {
+        input.value = vendorName;
+        input.focus();
+      }
+    };
+
+    function saveClientProjectsToFirebase(client, updatedProjects, callback) {
+      if (!databasePathRef) {
+        alert("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!");
+        return;
+      }
+      const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
+      const totalBudget = updatedProjects.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
+      const firstProj = updatedProjects[0] || {};
+
+      databasePathRef.child(targetNode).child(client.id).update({
+        projects: updatedProjects,
+        project: firstProj.name || client.project || '',
+        projectType: firstProj.projectType || client.projectType || '',
+        budget: totalBudget,
+        history: null
+      }).then(() => {
+        if (callback) callback();
+      }).catch(err => alert("Error: " + err.message));
+    }
+
+    document.getElementById('pa-project-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clientId = document.getElementById('pa-client-id').value;
+      const client = farmData.find(c => c.id === clientId);
+      if (!client) return;
+
+      const projects = normalizeClientProjects(client);
+      const newProj = {
+        id: 'p_' + Date.now(),
+        name: document.getElementById('pa-proj-name').value.trim(),
+        projectType: document.getElementById('pa-proj-type').value.trim(),
+        budget: parseFloat(document.getElementById('pa-proj-budget').value) || 0,
+        date: document.getElementById('pa-proj-date').value || getLocalDateString(),
+        history: []
+      };
+
+      projects.push(newProj);
+      saveClientProjectsToFirebase(client, projects, () => {
+        closeProjectActionModal();
+      });
+    });
+
+    document.getElementById('pa-income-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clientId = document.getElementById('pa-client-id').value;
+      const projectId = document.getElementById('pa-project-id').value;
+      const client = farmData.find(c => c.id === clientId);
+      if (!client) return;
+
+      const isVendor = (client.entityType === 'vendor');
+      const projects = normalizeClientProjects(client);
+      const targetProj = projects.find(p => p.id === projectId) || projects[0];
+      if (!targetProj) return;
+
+      const newTx = {
+        id: 't_' + Date.now(),
+        type: isVendor ? 'expense' : 'income',
+        amount: parseFloat(document.getElementById('pa-inc-amount').value) || 0,
+        discount: parseFloat(document.getElementById('pa-inc-discount').value) || 0,
+        date: document.getElementById('pa-inc-date').value || getLocalDateString(),
+        details: document.getElementById('pa-inc-details').value.trim()
+      };
+
+      if (!targetProj.history) targetProj.history = [];
+      targetProj.history.push(newTx);
+
+      saveClientProjectsToFirebase(client, projects, () => {
+        closeProjectActionModal();
+      });
+    });
+
+    document.getElementById('pa-own-cost-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clientId = document.getElementById('pa-client-id').value;
+      const projectId = document.getElementById('pa-project-id').value;
+      const client = farmData.find(c => c.id === clientId);
+      if (!client) return;
+
+      const projects = normalizeClientProjects(client);
+      const targetProj = projects.find(p => p.id === projectId) || projects[0];
+      if (!targetProj) return;
+
+      const newTx = {
+        id: 't_' + Date.now(),
+        type: 'expense',
+        costCategory: 'own',
+        amount: parseFloat(document.getElementById('pa-own-amount').value) || 0,
+        discount: 0,
+        date: document.getElementById('pa-own-date').value || getLocalDateString(),
+        details: document.getElementById('pa-own-details').value.trim()
+      };
+
+      if (!targetProj.history) targetProj.history = [];
+      targetProj.history.push(newTx);
+
+      saveClientProjectsToFirebase(client, projects, () => {
+        closeProjectActionModal();
+      });
+    });
+
+    document.getElementById('pa-vendor-cost-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clientId = document.getElementById('pa-client-id').value;
+      const projectId = document.getElementById('pa-project-id').value;
+      const client = farmData.find(c => c.id === clientId);
+      if (!client) return;
+
+      const projects = normalizeClientProjects(client);
+      const targetProj = projects.find(p => p.id === projectId) || projects[0];
+      if (!targetProj) return;
+
+      const vName = document.getElementById('pa-vendor-name').value.trim();
+      const vDetails = document.getElementById('pa-vendor-details').value.trim();
+
+      const newTx = {
+        id: 't_' + Date.now(),
+        type: 'expense',
+        costCategory: 'vendor',
+        vendorName: vName,
+        amount: parseFloat(document.getElementById('pa-vendor-amount').value) || 0,
+        discount: 0,
+        date: document.getElementById('pa-vendor-date').value || getLocalDateString(),
+        details: vDetails || `${vName} পেমেন্ট`
+      };
+
+      if (!targetProj.history) targetProj.history = [];
+      targetProj.history.push(newTx);
+
+      saveClientProjectsToFirebase(client, projects, () => {
+        closeProjectActionModal();
+      });
+    });
+
     function renderOfficeExpenses() {
       if (!officeExpenseRows) return;
       let targetMonthStr = monthFilter ? monthFilter.value : getLocalDateString().substring(0, 7);
@@ -2743,7 +3008,14 @@ function generateSingleCardHTML(c) {
     function populateQuickTxDropdown() {
       const select = document.getElementById('qt-client-select');
       if (!select) return;
-      select.innerHTML = farmData.map(c => `<option value="${c.id}">${c.project} (${c.name})</option>`).join('');
+      let optionsHtml = '';
+      farmData.forEach(c => {
+        const projects = normalizeClientProjects(c);
+        projects.forEach(p => {
+          optionsHtml += `<option value="${c.id}::${p.id}">${c.name} - [${p.code}] ${p.name}</option>`;
+        });
+      });
+      select.innerHTML = optionsHtml;
     }
 
     window.openQuickModal = function(type, preSelectedClientId = null) {
@@ -2775,7 +3047,10 @@ function generateSingleCardHTML(c) {
         document.getElementById('quickModalTitle').innerText = "নতুন লেনদেন যুক্ত করুন";
         if (preSelectedClientId) {
           const sel = document.getElementById('qt-client-select');
-          if(sel) sel.value = preSelectedClientId;
+          if(sel) {
+            const matchOpt = Array.from(sel.options).find(o => o.value.startsWith(preSelectedClientId + '::'));
+            if (matchOpt) sel.value = matchOpt.value;
+          }
         }
       } else if (type === 'office') {
         document.getElementById('quick-office-form').classList.remove('hidden');
@@ -2805,23 +3080,32 @@ function generateSingleCardHTML(c) {
       }
     };
 
-		// ১. ক্লায়েন্ট বা ভেন্ডর অ্যাড করার ফর্ম
     document.getElementById('quick-client-form').addEventListener('submit', (e) => {
         e.preventDefault();
         if(!databasePathRef) { alert("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!"); return; }
     
         const budgetValue = parseFloat(document.getElementById('qc-budget').value) || 0;
-        const entryType = document.getElementById('qc-entry-type').value; // 'client' বা 'vendor'
+        const entryType = document.getElementById('qc-entry-type').value;
+        const projName = document.getElementById('qc-project').value.trim();
+        const projType = document.getElementById('qc-project-type').value.trim();
+        const projDate = document.getElementById('qc-date').value;
     
         const newItem = {
             entityType: entryType, 
             name: document.getElementById('qc-name').value.trim(),
             phone: document.getElementById('qc-phone').value.trim(),
-            project: document.getElementById('qc-project').value.trim(),
-            projectType: document.getElementById('qc-project-type').value.trim(), 
+            project: projName,
+            projectType: projType, 
             budget: budgetValue,
-            date: document.getElementById('qc-date').value,
-            history: [] 
+            date: projDate,
+            projects: [{
+              id: 'p_' + Date.now(),
+              name: projName,
+              projectType: projType,
+              budget: budgetValue,
+              date: projDate,
+              history: []
+            }]
         };
     
         const targetNode = (entryType === 'vendor') ? 'vendors' : 'clients';
@@ -2833,44 +3117,41 @@ function generateSingleCardHTML(c) {
         }).catch(err => alert("Error: " + err.message));
     });
 
-    // ==========================================
-	// ট্রানজেকশন (পেমেন্ট/খরচ) ফর্ম সাবমিট লজিক 
-	// (এটি ক্লায়েন্ট ও ভেন্ডর উভয়কে স্বয়ংক্রিয়ভাবে শনাক্ত করে সঠিক নোডে আপডেট করবে)
-	// ==========================================
 	document.getElementById('quick-tx-form').addEventListener('submit', (e) => {
 	    e.preventDefault();
 	    if(!databasePathRef) { alert("লগইন করুন!"); return; }
 	
-	    const clientId = document.getElementById('qt-client-select').value;
+	    const combinedVal = document.getElementById('qt-client-select').value;
+	    const [clientId, projId] = combinedVal.split('::');
 	    const client = farmData.find(c => c.id === clientId);
 	    if(!client) return;
+
+	    const projects = normalizeClientProjects(client);
+	    const targetProj = projects.find(p => p.id === projId) || projects[0];
+	    if(!targetProj) return;
 	
-	    // নতুন ট্রানজেকশন অবজেক্ট তৈরি
+	    const txType = document.getElementById('qt-type').value;
 	    const newTx = {
 	      id: 't_' + Date.now(),
-	      type: document.getElementById('qt-type').value,
+	      type: txType,
+	      costCategory: txType === 'expense' ? 'own' : undefined,
 	      amount: parseFloat(document.getElementById('qt-amount').value) || 0,
 	      discount: parseFloat(document.getElementById('qt-discount').value) || 0,
 	      date: document.getElementById('qt-date').value || getLocalDateString(),
 	      details: document.getElementById('qt-details').value.trim()
 	    };
+	    if (!newTx.costCategory) delete newTx.costCategory;
 	
-	    // লোকাল অ্যারেতে হিস্ট্রি পুশ করা
-	    if(!client.history) client.history = [];
-	    client.history.push(newTx);
+	    if(!targetProj.history) targetProj.history = [];
+	    targetProj.history.push(newTx);
 	
-	    // 👈 ডাইনামিক নোড নির্ধারণ: এন্ট্রিটি ক্লায়েন্ট নাকি ভেন্ডর তা দেখে সঠিক নোড ('clients' বা 'vendors') নির্ধারণ করবে
-	    const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
-	
-	    // নির্দিষ্ট নোডের নির্দিষ্ট আইডিতে ডাটাবেজে হিস্ট্রি আপডেট করা
-	    databasePathRef.child(targetNode).child(clientId).update({ history: client.history }).then(() => {
+	    saveClientProjectsToFirebase(client, projects, () => {
 	      closeQuickModal();
 	      e.target.reset();
 	      document.getElementById('qt-date').value = getLocalDateString();
-	    }).catch(err => alert("Error: " + err.message));
+	    });
 	});
 
-    // ৩. অফিস ও ওনার এক্সপেন্স ফর্ম (অপরিবর্তিত)
     document.getElementById('quick-office-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if(!databasePathRef) { alert("লগইন করুন!"); return; }
@@ -2903,8 +3184,7 @@ function generateSingleCardHTML(c) {
       }
     });
 
-	  // বায়োমেট্রিক লক সিস্টেম
-		async function unlockWithFingerprint() {
+	async function unlockWithFingerprint() {
 	    try {
 	        if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
 	            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -2928,7 +3208,7 @@ function generateSingleCardHTML(c) {
 	        if (credential) {
 	            const lockScreen = document.getElementById('pinLockScreen');
 	            if (lockScreen) {
-	                lockScreen.style.display = 'none'; // পিন লক স্ক্রিন সরিয়ে ফেলবে
+	                lockScreen.style.display = 'none';
 	            }
 	        }
 	    } catch (error) {
@@ -2936,7 +3216,6 @@ function generateSingleCardHTML(c) {
 	    }
 	}
 	  
-    // এডিট বা ডিলিট করার সময় এখন সিকিউরিটি পিন চাওয়া হবে (রিকোয়েস্ট অনুযায়ী)
     window.openEditClientModal = function(clientId) {
 	    requestPasscodeAuth(() => {
 	        const client = farmData.find(c => c.id === clientId);
@@ -2944,35 +3223,71 @@ function generateSingleCardHTML(c) {
 	
 	        document.getElementById('action-item-id').value = clientId;
 	        document.getElementById('action-sub-id').value = "";
+	        document.getElementById('action-proj-id').value = "";
 	        document.getElementById('action-item-type').value = "client_edit";
-	        document.getElementById('actionModalTitle').innerText = "গ্রাহক তথ্য এডিট করুন";
+	        document.getElementById('actionModalTitle').innerText = "ক্লায়েন্ট / ভেন্ডর তথ্য এডিট করুন";
 	
 	        document.getElementById('group-client-fields').classList.remove('hidden');
+	        document.getElementById('action-single-proj-wrapper').classList.add('hidden');
+	        document.getElementById('action-single-cat-wrapper').classList.add('hidden');
+	        document.getElementById('action-single-budget-wrapper').classList.add('hidden');
 	        document.getElementById('group-category').classList.add('hidden');
 	        document.getElementById('group-type').classList.add('hidden');
 	        document.getElementById('group-generic-fields').classList.add('hidden');
 	
 	        document.getElementById('action-client-name').value = client.name;
 	        document.getElementById('action-client-phone').value = client.phone;
-	        document.getElementById('action-client-project').value = client.project;
-	        // প্রজেক্টের ক্যাটেগরি সেট করার জন্য এই লাইনটি যুক্ত করা হলো
-	        document.getElementById('action-client-category').value = client.category || "";
-	        document.getElementById('action-client-budget').value = client.budget;
 	
 	        document.getElementById('actionModal').classList.remove('hidden');
 	    });
 	};
 
-    window.openEditTxModal = function(clientId, txId) {
+    window.openEditSubProjectModal = function(clientId, projId) {
       requestPasscodeAuth(() => {
         const client = farmData.find(c => c.id === clientId);
-        if(!client) return;
-        const tx = (client.history || []).find(t => t.id === txId);
-        if(!tx) return;
+        if (!client) return;
+        const projects = normalizeClientProjects(client);
+        const proj = projects.find(p => p.id === projId);
+        if (!proj) return;
 
         document.getElementById('action-item-id').value = clientId;
+        document.getElementById('action-proj-id').value = projId;
+        document.getElementById('action-sub-id').value = "";
+        document.getElementById('action-item-type').value = "sub_project_edit";
+        document.getElementById('actionModalTitle').innerText = `প্রজেক্ট এডিট (${proj.code})`;
+
+        document.getElementById('group-client-fields').classList.remove('hidden');
+        document.getElementById('action-single-proj-wrapper').classList.remove('hidden');
+        document.getElementById('action-single-cat-wrapper').classList.remove('hidden');
+        document.getElementById('action-single-budget-wrapper').classList.remove('hidden');
+        document.getElementById('group-category').classList.add('hidden');
+        document.getElementById('group-type').classList.add('hidden');
+        document.getElementById('group-generic-fields').classList.add('hidden');
+
+        document.getElementById('action-client-name').value = client.name;
+        document.getElementById('action-client-phone').value = client.phone;
+        document.getElementById('action-client-project').value = proj.name;
+        document.getElementById('action-client-category').value = proj.projectType || "";
+        document.getElementById('action-client-budget').value = proj.budget;
+
+        document.getElementById('actionModal').classList.remove('hidden');
+      });
+    };
+
+    window.openEditProjectTxModal = function(clientId, projId, txId) {
+      requestPasscodeAuth(() => {
+        const client = farmData.find(c => c.id === clientId);
+        if (!client) return;
+        const projects = normalizeClientProjects(client);
+        const proj = projects.find(p => p.id === projId);
+        if (!proj) return;
+        const tx = (proj.history || []).find(t => t.id === txId);
+        if (!tx) return;
+
+        document.getElementById('action-item-id').value = clientId;
+        document.getElementById('action-proj-id').value = projId;
         document.getElementById('action-sub-id').value = txId;
-        document.getElementById('action-item-type').value = "tx_edit";
+        document.getElementById('action-item-type').value = "proj_tx_edit";
         document.getElementById('actionModalTitle').innerText = "লেনদেন এডিট করুন";
 
         document.getElementById('group-client-fields').classList.add('hidden');
@@ -2981,11 +3296,19 @@ function generateSingleCardHTML(c) {
         document.getElementById('group-generic-fields').classList.remove('hidden');
 
         const typeSelect = document.getElementById('action-type');
-        typeSelect.innerHTML = `<option value="income">🟢 টাকা জমা</option><option value="expense">🔴 প্রজেক্ট খরচ</option>`;
+        typeSelect.innerHTML = `<option value="income">🟢 টাকা জমা</option><option value="expense">🔴 খরচ / ভেন্ডর পেমেন্ট</option>`;
         typeSelect.value = tx.type;
 
+        if (tx.vendorName || tx.costCategory === 'vendor') {
+          document.getElementById('action-vendor-name-wrapper').classList.remove('hidden');
+          document.getElementById('action-vendor-name').value = tx.vendorName || '';
+        } else {
+          document.getElementById('action-vendor-name-wrapper').classList.add('hidden');
+          document.getElementById('action-vendor-name').value = '';
+        }
+
         document.getElementById('action-amount').value = tx.amount;
-        if(tx.type === 'income') {
+        if (tx.type === 'income') {
           document.getElementById('action-discount-wrapper').classList.remove('hidden');
           document.getElementById('action-discount').value = tx.discount || 0;
         } else {
@@ -3013,6 +3336,7 @@ function generateSingleCardHTML(c) {
         document.getElementById('group-type').classList.add('hidden');
         document.getElementById('group-generic-fields').classList.remove('hidden');
         document.getElementById('action-discount-wrapper').classList.add('hidden');
+        document.getElementById('action-vendor-name-wrapper').classList.add('hidden');
 
         document.getElementById('action-category').value = oe.category;
         document.getElementById('action-amount').value = oe.amount;
@@ -3038,6 +3362,7 @@ function generateSingleCardHTML(c) {
         document.getElementById('group-type').classList.remove('hidden');
         document.getElementById('group-generic-fields').classList.remove('hidden');
         document.getElementById('action-discount-wrapper').classList.add('hidden');
+        document.getElementById('action-vendor-name-wrapper').classList.add('hidden');
 
         const typeSelect = document.getElementById('action-type');
         typeSelect.innerHTML = `<option value="injection">🟢 ক্যাশ জমা</option><option value="drawing">🔴 ক্যাশ উত্তোলন</option>`;
@@ -3061,33 +3386,62 @@ function generateSingleCardHTML(c) {
 
       const itemType = document.getElementById('action-item-type').value;
       const itemId = document.getElementById('action-item-id').value;
+      const projId = document.getElementById('action-proj-id').value;
       const subId = document.getElementById('action-sub-id').value;
 
-     if (itemType === 'client_edit') {
-        databasePathRef.child('clients').child(itemId).update({
-          name: document.getElementById('action-client-name').value.trim(),
-          phone: document.getElementById('action-client-phone').value.trim(),
-          project: document.getElementById('action-client-project').value.trim(),
-          projectType: document.getElementById('action-client-category').value.trim(),
-          budget: parseFloat(document.getElementById('action-client-budget').value) || 0
-        }).then(() => { closeActionModal(); });
-      } else if (itemType === 'tx_edit') {
+      if (itemType === 'client_edit') {
         const client = farmData.find(c => c.id === itemId);
-        if(!client || !client.history) return;
-        client.history = client.history.map(t => {
-          if (t.id === subId) {
+        const targetNode = (client && client.entityType === 'vendor') ? 'vendors' : 'clients';
+        databasePathRef.child(targetNode).child(itemId).update({
+          name: document.getElementById('action-client-name').value.trim(),
+          phone: document.getElementById('action-client-phone').value.trim()
+        }).then(() => { closeActionModal(); });
+
+      } else if (itemType === 'sub_project_edit') {
+        const client = farmData.find(c => c.id === itemId);
+        if (!client) return;
+        const projects = normalizeClientProjects(client).map(p => {
+          if (p.id === projId) {
             return {
-              ...t,
-              type: document.getElementById('action-type').value,
-              amount: parseFloat(document.getElementById('action-amount').value) || 0,
-              discount: parseFloat(document.getElementById('action-discount').value) || 0,
-              details: document.getElementById('action-details').value.trim(),
-              date: document.getElementById('action-date').value
+              ...p,
+              name: document.getElementById('action-client-project').value.trim(),
+              projectType: document.getElementById('action-client-category').value.trim(),
+              budget: parseFloat(document.getElementById('action-client-budget').value) || 0
             };
           }
-          return t;
+          return p;
         });
-        databasePathRef.child('clients').child(itemId).update({ history: client.history }).then(() => { closeActionModal(); });
+        saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+
+      } else if (itemType === 'proj_tx_edit') {
+        const client = farmData.find(c => c.id === itemId);
+        if (!client) return;
+        const vName = document.getElementById('action-vendor-name').value.trim();
+        const projects = normalizeClientProjects(client).map(p => {
+          if (p.id === projId) {
+            p.history = (p.history || []).map(t => {
+              if (t.id === subId) {
+                const updatedTx = {
+                  ...t,
+                  type: document.getElementById('action-type').value,
+                  amount: parseFloat(document.getElementById('action-amount').value) || 0,
+                  discount: parseFloat(document.getElementById('action-discount').value) || 0,
+                  details: document.getElementById('action-details').value.trim(),
+                  date: document.getElementById('action-date').value
+                };
+                if (vName) {
+                  updatedTx.vendorName = vName;
+                  updatedTx.costCategory = 'vendor';
+                }
+                return updatedTx;
+              }
+              return t;
+            });
+          }
+          return p;
+        });
+        saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+
       } else if (itemType === 'office_exp_edit') {
         databasePathRef.child('office_expenses').child(itemId).update({
           category: document.getElementById('action-category').value,
@@ -3095,6 +3449,7 @@ function generateSingleCardHTML(c) {
           details: document.getElementById('action-details').value.trim(),
           date: document.getElementById('action-date').value
         }).then(() => { closeActionModal(); });
+
       } else if (itemType === 'owner_tx_edit') {
         databasePathRef.child('owner_transactions').child(itemId).update({
           type: document.getElementById('action-type').value,
@@ -3111,644 +3466,42 @@ function generateSingleCardHTML(c) {
 	
 	    const itemType = document.getElementById('action-item-type').value;
 	    const itemId = document.getElementById('action-item-id').value;
+	    const projId = document.getElementById('action-proj-id').value;
 	    const subId = document.getElementById('action-sub-id').value;
 	
 	    if (itemType === 'client_edit') {
-	      // 👈 ডাইনামিক নোড নির্ধারণ: এন্ট্রিটি ক্লায়েন্ট নাকি ভেন্ডর তা খুঁজে বের করা
 	      const item = farmData.find(c => c.id === itemId);
 	      const targetNode = (item && item.entityType === 'vendor') ? 'vendors' : 'clients';
-	
-	      databasePathRef.child(targetNode).child(itemId).remove().then(() => { 
-	          closeActionModal(); 
-	      });
-	
-	    } else if (itemType === 'tx_edit') {
+	      databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
+
+	    } else if (itemType === 'sub_project_edit') {
 	      const client = farmData.find(c => c.id === itemId);
-	      if(!client || !client.history) return;
-	      client.history = client.history.filter(t => t.id !== subId);
-	
-	      // 👈 ট্রানজেকশনের ক্ষেত্রেও ভেন্ডর বা ক্লায়েন্ট বুঝে সঠিক নোড আপডেট করা
-	      const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
-	
-	      databasePathRef.child(targetNode).child(itemId).update({ history: client.history }).then(() => { 
-	          closeActionModal(); 
+	      if (!client) return;
+	      const projects = normalizeClientProjects(client).filter(p => p.id !== projId);
+	      if (projects.length === 0) {
+	        const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
+	        databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
+	      } else {
+	        saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+	      }
+
+	    } else if (itemType === 'proj_tx_edit') {
+	      const client = farmData.find(c => c.id === itemId);
+	      if (!client) return;
+	      const projects = normalizeClientProjects(client).map(p => {
+	        if (p.id === projId) {
+	          p.history = (p.history || []).filter(t => t.id !== subId);
+	        }
+	        return p;
 	      });
-	
+	      saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+
 	    } else if (itemType === 'office_exp_edit') {
-	      databasePathRef.child('office_expenses').child(itemId).remove().then(() => { closeActionModal(); });
+	      databasePathRef.child('office_expenses').child(itemId).remove().then(() => closeActionModal());
 	    } else if (itemType === 'owner_tx_edit') {
-	      databasePathRef.child('owner_transactions').child(itemId).remove().then(() => { closeActionModal(); });
+	      databasePathRef.child('owner_transactions').child(itemId).remove().then(() => closeActionModal());
 	    }
 	};
   </script>
-	
-<!-- VOUCHER PART STARTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT -->	
-<!-- Manual Voucher Modal -->
-<div id="manualVoucherModal" class="voucher-backdrop" style="display:none;">
-  <div class="voucher-sheet" id="voucherPrintArea">
-
-    <!-- Top Toolbar (Hidden on Print) -->
-    <div class="voucher-toolbar no-print">
-      <strong>Manual Bill / Voucher Generator</strong>
-      <div class="voucher-actions">
-        <button type="button" onclick="addVoucherRow()">+ Add Row</button>
-        <button type="button" onclick="resetVoucherForm()">Reset / New</button>
-        <button type="button" onclick="printVoucherOnly()">Print / PDF</button>
-        <button type="button" onclick="closeVoucherModal()">Close</button>
-      </div>
-    </div>
-
-    <!-- Voucher Header Info -->
-    <div class="voucher-top-meta">
-      <div class="company-box">
-        <input type="text" id="vCompanyName" class="v-title-input" value="CREATIVE SOCIAL AGENCY" placeholder="Company / Brand Name">
-        <input type="text" id="vCompanySub" class="v-sub-input" value="Architectural Drafting, Planning Consultancy & Design" placeholder="Tagline / Address">
-      </div>
-      <div class="voucher-meta-inputs">
-        <label>Voucher No: <input type="text" id="vNo" value="VCH-001"></label>
-        <label>Date: <input type="date" id="vDate"></label>
-      </div>
-    </div>
-
-    <!-- Client Info -->
-    <div class="voucher-client-grid">
-      <label>Client Name: <input type="text" id="vClient" placeholder="Enter client name"></label>
-      <label>Project / Reference: <input type="text" id="vProject" placeholder="Enter project or work title"></label>
-      <label>Phone / Address: <input type="text" id="vContact" placeholder="Phone or location"></label>
-    </div>
-
-    <!-- Line Items Table -->
-    <table class="voucher-table">
-      <thead>
-        <tr>
-          <th style="width:6%;">#</th>
-          <th style="width:42%;">Description / Particulars</th>
-          <th style="width:13%;">Qty</th>
-          <th style="width:15%;">Rate</th>
-          <th style="width:16%;">Amount</th>
-          <th style="width:8%;" class="no-print">Action</th>
-        </tr>
-      </thead>
-      <tbody id="vItemsBody">
-        <tr>
-          <td class="v-sl">1</td>
-          <td><input type="text" class="v-desc" placeholder="Service or item details"></td>
-          <td><input type="number" class="v-qty" value="1" min="0" step="any" oninput="calcVoucherTotal()"></td>
-          <td><input type="number" class="v-rate" value="0" min="0" step="any" oninput="calcVoucherTotal()"></td>
-          <td class="v-row-total">0.00</td>
-          <td class="v-action-cell no-print">
-            <button type="button" class="v-del-btn" onclick="deleteVoucherRow(this)" title="Delete row">&times;</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- Summary & Notes -->
-    <div class="voucher-bottom-grid">
-      <div class="voucher-notes">
-        <label>Remarks / Payment Note:</label>
-        <textarea id="vNote" rows="3" placeholder="Payment terms, received by, or notes..."></textarea>
-
-        <div class="voucher-in-words-box">
-          <span class="v-words-label">Amount in Words (Due):</span>
-          <div id="vAmountInWords" class="v-words-value">Zero Taka Only</div>
-        </div>
-      </div>
-
-      <div class="voucher-summary">
-        <div class="v-sum-row">
-          <span>Subtotal:</span>
-          <strong id="vSubtotal">0.00</strong>
-        </div>
-        <div class="v-sum-row">
-          <span>Discount:</span>
-          <input type="number" id="vDiscount" value="0" min="0" step="any" oninput="calcVoucherTotal()">
-        </div>
-        <div class="v-sum-row">
-          <span>Paid / Advance:</span>
-          <input type="number" id="vPaid" value="0" min="0" step="any" oninput="calcVoucherTotal()">
-        </div>
-        <div class="v-sum-row v-grand-row">
-          <span>Balance Due:</span>
-          <strong id="vDue">0.00</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- Signature Line -->
-    <div class="voucher-sign-row">
-      <div class="sign-box">Prepared / Received By</div>
-      <div class="sign-box">Authorized Signature</div>
-    </div>
-
-  </div>
-</div>
-
-<style>
- .voucher-trigger-btn {
-  border: 1px solid #fbcfe8;
-  background-color: #fdf2f8;
-  color: #be185d;
-  cursor: pointer;
-  line-height: 1.25;
-}
-
-.voucher-trigger-btn:hover {
-  background-color: #fce7f3;
-  color: #9d174d;
-  border-color: #f9a8d4;
-}
-
-  .voucher-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    z-index: 9999;
-    overflow-y: auto;
-    padding: 24px 12px;
-  }
-
-  .voucher-sheet {
-    max-width: 840px;
-    margin: 0 auto;
-    background: #fff;
-    color: #0f172a;
-    border-radius: 10px;
-    padding: 24px;
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-
-  .voucher-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid #e2e8f0;
-    flex-wrap: wrap;
-  }
-
-  .voucher-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .voucher-actions button {
-    padding: 6px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-    color: #0f172a;
-    cursor: pointer;
-    font-size: 13px;
-  }
-
-  .voucher-actions button:hover {
-    background: #e2e8f0;
-  }
-
-  .voucher-top-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-
-  .company-box {
-    flex: 1;
-    min-width: 240px;
-  }
-
-  .v-title-input {
-    display: block;
-    width: 100%;
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    border: none;
-    border-bottom: 1px dashed #cbd5e1;
-    padding: 3px 0;
-    margin-bottom: 4px;
-    box-sizing: border-box;
-  }
-
-  .v-sub-input {
-    display: block;
-    width: 100%;
-    font-size: 12px;
-    color: #475569;
-    border: none;
-    padding: 2px 0;
-    box-sizing: border-box;
-  }
-
-  .voucher-meta-inputs label {
-    display: block;
-    font-size: 12px;
-    margin-bottom: 6px;
-    color: #334155;
-  }
-
-  .voucher-meta-inputs input {
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 4px 8px;
-    font-size: 12px;
-    color: #0f172a;
-  }
-
-  .voucher-client-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .voucher-client-grid label {
-    display: flex;
-    flex-direction: column;
-    font-size: 12px;
-    color: #334155;
-    gap: 4px;
-  }
-
-  .voucher-client-grid input {
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 13px;
-    color: #0f172a;
-  }
-
-  .voucher-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 16px;
-    font-size: 13px;
-  }
-
-  .voucher-table th,
-  .voucher-table td {
-    border: 1px solid #cbd5e1;
-    padding: 7px 8px;
-  }
-
-  .voucher-table th {
-    background: #f1f5f9;
-    text-align: left;
-    font-size: 12px;
-    color: #0f172a;
-  }
-
-  .voucher-table input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    font-size: 13px;
-    color: #0f172a;
-    box-sizing: border-box;
-  }
-
-  .v-row-total {
-    text-align: right;
-    font-weight: 600;
-  }
-
-  .v-action-cell {
-    text-align: center;
-  }
-
-  .v-del-btn {
-    border: 1px solid #fecaca;
-    background: #fef2f2;
-    color: #b91c1c;
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 14px;
-    line-height: 1.2;
-    cursor: pointer;
-  }
-
-  .v-del-btn:hover {
-    background: #fee2e2;
-  }
-
-  .voucher-bottom-grid {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 18px;
-    margin-bottom: 28px;
-  }
-
-  .voucher-notes label {
-    display: block;
-    font-size: 12px;
-    color: #334155;
-    margin-bottom: 6px;
-  }
-
-  .voucher-notes textarea {
-    width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 8px;
-    font-size: 12px;
-    color: #0f172a;
-    box-sizing: border-box;
-    resize: vertical;
-  }
-
-  .voucher-in-words-box {
-    margin-top: 10px;
-    padding: 8px 10px;
-    border: 1px dashed #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-  }
-
-  .v-words-label {
-    display: block;
-    font-size: 11px;
-    color: #475569;
-    margin-bottom: 3px;
-    font-weight: 600;
-  }
-
-  .v-words-value {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-
-  .voucher-summary {
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 12px;
-    background: #f8fafc;
-  }
-
-  .v-sum-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    margin-bottom: 8px;
-  }
-
-  .v-sum-row input {
-    width: 115px;
-    text-align: right;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 4px 8px;
-    background: #fff;
-    color: #0f172a;
-  }
-
-  .v-grand-row {
-    border-top: 1px solid #cbd5e1;
-    padding-top: 8px;
-    margin-top: 8px;
-    margin-bottom: 0;
-    font-size: 15px;
-    color: #0f172a;
-  }
-
-  .voucher-sign-row {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 36px;
-    padding-top: 10px;
-  }
-
-  .sign-box {
-    width: 190px;
-    border-top: 1px solid #64748b;
-    text-align: center;
-    font-size: 12px;
-    color: #475569;
-    padding-top: 6px;
-  }
-
-  @media (max-width: 680px) {
-    .voucher-client-grid,
-    .voucher-bottom-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media print {
-    body * {
-      visibility: hidden;
-    }
-    #voucherPrintArea,
-    #voucherPrintArea * {
-      visibility: visible;
-    }
-    #voucherPrintArea {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
-      padding: 16px;
-      box-shadow: none;
-      border-radius: 0;
-    }
-    .no-print {
-      display: none !important;
-    }
-    input,
-    textarea {
-      color: #0f172a !important;
-      border-color: transparent !important;
-      background: transparent !important;
-    }
-    .voucher-in-words-box {
-      border-style: solid;
-      background: transparent !important;
-    }
-  }
-</style>
-
-<script>
-  function openVoucherModal() {
-    const modal = document.getElementById('manualVoucherModal');
-    const dateInput = document.getElementById('vDate');
-    if (dateInput && !dateInput.value) {
-      dateInput.value = new Date().toISOString().split('T')[0];
-    }
-    if (modal) modal.style.display = 'block';
-    calcVoucherTotal();
-  }
-
-  function closeVoucherModal() {
-    const modal = document.getElementById('manualVoucherModal');
-    if (modal) modal.style.display = 'none';
-  }
-
-  function createVoucherRowElement() {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td class="v-sl">1</td>
-      <td><input type="text" class="v-desc" placeholder="Service or item details"></td>
-      <td><input type="number" class="v-qty" value="1" min="0" step="any" oninput="calcVoucherTotal()"></td>
-      <td><input type="number" class="v-rate" value="0" min="0" step="any" oninput="calcVoucherTotal()"></td>
-      <td class="v-row-total">0.00</td>
-      <td class="v-action-cell no-print">
-        <button type="button" class="v-del-btn" onclick="deleteVoucherRow(this)" title="Delete row">&times;</button>
-      </td>
-    `;
-    return tr;
-  }
-
-  function addVoucherRow() {
-    const tbody = document.getElementById('vItemsBody');
-    if (!tbody) return;
-    tbody.appendChild(createVoucherRowElement());
-    calcVoucherTotal();
-  }
-
-  function deleteVoucherRow(btn) {
-    const tbody = document.getElementById('vItemsBody');
-    const row = btn ? btn.closest('tr') : null;
-    if (!tbody || !row) return;
-
-    if (tbody.querySelectorAll('tr').length > 1) {
-      row.remove();
-    } else {
-      const desc = row.querySelector('.v-desc');
-      const qty = row.querySelector('.v-qty');
-      const rate = row.querySelector('.v-rate');
-      if (desc) desc.value = '';
-      if (qty) qty.value = '1';
-      if (rate) rate.value = '0';
-    }
-    calcVoucherTotal();
-  }
-
-  function numberToWordsEnglish(num) {
-    const safeNum = Math.max(0, Number(num) || 0);
-    const wholePart = Math.floor(safeNum);
-    const paisaPart = Math.round((safeNum - wholePart) * 100);
-
-    if (wholePart === 0 && paisaPart === 0) {
-      return 'Zero Taka Only';
-    }
-
-    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-    const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-    function twoDigits(n) {
-      if (n < 10) return ones[n];
-      if (n < 20) return teens[n - 10];
-      const t = Math.floor(n / 10);
-      const o = n % 10;
-      return tens[t] + (o ? ' ' + ones[o] : '');
-    }
-
-    function threeDigits(n) {
-      const h = Math.floor(n / 100);
-      const rem = n % 100;
-      let str = '';
-      if (h) str += ones[h] + ' Hundred';
-      if (rem) str += (str ? ' ' : '') + twoDigits(rem);
-      return str;
-    }
-
-    // South Asian numbering (Crore, Lakh, Thousand)
-    function convertWhole(n) {
-      if (n === 0) return 'Zero';
-      const parts = [];
-      const crore = Math.floor(n / 10000000);
-      n %= 10000000;
-      const lakh = Math.floor(n / 100000);
-      n %= 100000;
-      const thousand = Math.floor(n / 1000);
-      n %= 1000;
-      const rest = n;
-
-      if (crore) parts.push(convertWhole(crore) + ' Crore');
-      if (lakh) parts.push(threeDigits(lakh) + ' Lakh');
-      if (thousand) parts.push(threeDigits(thousand) + ' Thousand');
-      if (rest) parts.push(threeDigits(rest));
-
-      return parts.join(' ');
-    }
-
-    let result = convertWhole(wholePart) + ' Taka';
-    if (paisaPart > 0) {
-      result += ' and ' + twoDigits(paisaPart) + ' Paisa';
-    }
-    return result + ' Only';
-  }
-
-  function calcVoucherTotal() {
-    const rows = document.querySelectorAll('#vItemsBody tr');
-    let subtotal = 0;
-
-    rows.forEach((row, index) => {
-      const slCell = row.querySelector('.v-sl');
-      if (slCell) slCell.innerText = index + 1;
-
-      const qty = parseFloat(row.querySelector('.v-qty')?.value) || 0;
-      const rate = parseFloat(row.querySelector('.v-rate')?.value) || 0;
-      const lineTotal = qty * rate;
-      subtotal += lineTotal;
-
-      const totalCell = row.querySelector('.v-row-total');
-      if (totalCell) totalCell.innerText = lineTotal.toFixed(2);
-    });
-
-    const discount = parseFloat(document.getElementById('vDiscount')?.value) || 0;
-    const paid = parseFloat(document.getElementById('vPaid')?.value) || 0;
-    const due = Math.max(0, subtotal - discount - paid);
-
-    const subEl = document.getElementById('vSubtotal');
-    const dueEl = document.getElementById('vDue');
-    const wordsEl = document.getElementById('vAmountInWords');
-
-    if (subEl) subEl.innerText = subtotal.toFixed(2);
-    if (dueEl) dueEl.innerText = due.toFixed(2);
-    if (wordsEl) wordsEl.innerText = numberToWordsEnglish(due);
-  }
-
-  function resetVoucherForm() {
-    const clientEl = document.getElementById('vClient');
-    const projectEl = document.getElementById('vProject');
-    const contactEl = document.getElementById('vContact');
-    const noteEl = document.getElementById('vNote');
-    const discountEl = document.getElementById('vDiscount');
-    const paidEl = document.getElementById('vPaid');
-    const dateEl = document.getElementById('vDate');
-    const tbody = document.getElementById('vItemsBody');
-
-    if (clientEl) clientEl.value = '';
-    if (projectEl) projectEl.value = '';
-    if (contactEl) contactEl.value = '';
-    if (noteEl) noteEl.value = '';
-    if (discountEl) discountEl.value = '0';
-    if (paidEl) paidEl.value = '0';
-    if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
-
-    if (tbody) {
-      tbody.innerHTML = '';
-      tbody.appendChild(createVoucherRowElement());
-    }
-
-    calcVoucherTotal();
-  }
-
-  function printVoucherOnly() {
-    calcVoucherTotal();
-    window.print();
-  }
-</script>
-<!-- VOUCHER PART END -->
 </body>
 </html>
