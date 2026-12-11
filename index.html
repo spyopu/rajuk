@@ -55,7 +55,7 @@
       #pdf-report-container, #pdf-report-container * { visibility: visible; }
       #pdf-report-container { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; }
       #report-content-body { filter: none !important; pointer-events: auto !important; user-select: auto !important; }
-      .no-print, button, input[type="month"], select, nav, header, #pinLockScreen, #securityModal, #actionModal, #quickModal, #summaryModal, #projectActionModal, .fab-btn { display: none !important; }
+      .no-print, button, input[type="month"], select, nav, header, #pinLockScreen, #securityModal, #actionModal, #quickModal, #summaryModal, #projectActionModal, .fab-btn, #mergeStatusToast { display: none !important; }
     }
 	
 	.btn-summary-mini {
@@ -129,6 +129,15 @@
 	
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col justify-between pb-24 md:pb-8">
   
+  <!-- Safe Merge / Status Toast Notification -->
+  <div id="mergeStatusToast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-start gap-2.5 transition-all duration-300 no-print">
+    <span class="text-emerald-400 text-base mt-0.5">🛡️</span>
+    <div class="text-xs leading-relaxed">
+      <p id="mergeStatusToastTitle" class="font-bold text-emerald-300">নিরাপদ অটো-মার্জ সম্পন্ন</p>
+      <p id="mergeStatusToastMsg" class="text-slate-200 mt-0.5"></p>
+    </div>
+  </div>
+
   <!-- Passcode Lock Screen Overlay -->
   <div id="pinLockScreen" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center gap-6 py-6 px-4 select-none font-sans overflow-y-auto">
     <div class="flex flex-col items-center">
@@ -685,7 +694,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: PROJECTS / CLIENT MULTI-PROJECT ACCORDION VIEW (UPDATED) -->
+    <!-- TAB 2: PROJECTS / CLIENT MULTI-PROJECT ACCORDION VIEW -->
     <div id="tab-journal-view" class="tab-content space-y-4 hidden">
       
       <!-- UNIFIED LIVE SEARCH BAR WITH INTEGRATED CLIENT FILTER CARD -->
@@ -1159,6 +1168,18 @@
     </div>
   </div>
 
+  <!-- Custom Non-blocking Message Box Modal (Replaces alert / confirm safely) -->
+  <div id="customDialogModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-xs shadow-2xl text-center space-y-3">
+      <h3 id="customDialogTitle" class="text-sm font-bold text-slate-900">বার্তা</h3>
+      <p id="customDialogMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div id="customDialogButtons" class="flex gap-2 pt-1">
+        <button id="customDialogCancelBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs transition hidden">বাতিল</button>
+        <button id="customDialogOkBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs transition shadow-sm">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyD8kXy2rL9ptiPN4xEMg5h3o4RY_sPH79w",
@@ -1192,6 +1213,8 @@
     let headerBalanceTimer = null;
     let enteredPin = "";
     let isPrivacyModeActive = false;
+    let isAutoMergingInProgress = false;
+    let toastTimer = null;
 
     const loginBtn = document.getElementById('google-login-btn');
     const logoutBtn = document.getElementById('logout-btn');
@@ -1205,6 +1228,287 @@
     const searchInput = document.getElementById('search-input');
     const monthFilter = document.getElementById('month-filter');
     const yearFilter = document.getElementById('year-filter');
+
+    // =========================================================================
+    // CUSTOM SAFE DIALOG & TOAST HELPERS (NO NATIVE alert / confirm)
+    // =========================================================================
+    function showMessageModal(message, title = "তথ্য") {
+      const modal = document.getElementById('customDialogModal');
+      const titleEl = document.getElementById('customDialogTitle');
+      const msgEl = document.getElementById('customDialogMessage');
+      const cancelBtn = document.getElementById('customDialogCancelBtn');
+      const okBtn = document.getElementById('customDialogOkBtn');
+      if (!modal || !msgEl) return;
+
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+      cancelBtn.classList.add('hidden');
+      okBtn.innerText = "ঠিক আছে";
+      modal.classList.remove('hidden');
+
+      okBtn.onclick = () => {
+        modal.classList.add('hidden');
+      };
+    }
+
+    function showConfirmModal(message, onConfirm, title = "নিশ্চিত করুন") {
+      const modal = document.getElementById('customDialogModal');
+      const titleEl = document.getElementById('customDialogTitle');
+      const msgEl = document.getElementById('customDialogMessage');
+      const cancelBtn = document.getElementById('customDialogCancelBtn');
+      const okBtn = document.getElementById('customDialogOkBtn');
+      if (!modal || !msgEl) return;
+
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+      cancelBtn.classList.remove('hidden');
+      okBtn.innerText = "হ্যাঁ, মুছে ফেলুন";
+      modal.classList.remove('hidden');
+
+      cancelBtn.onclick = () => {
+        modal.classList.add('hidden');
+      };
+      okBtn.onclick = () => {
+        modal.classList.add('hidden');
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    function showMergeToast(title, message) {
+      const toast = document.getElementById('mergeStatusToast');
+      const titleEl = document.getElementById('mergeStatusToastTitle');
+      const msgEl = document.getElementById('mergeStatusToastMsg');
+      if (!toast || !titleEl || !msgEl) return;
+
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+      toast.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 5500);
+    }
+
+    // =========================================================================
+    // STRICT NORMALIZATION & 100% SAFE MERGE ENGINE
+    // Rule 1: Exact normalized name (trimmed, collapsed spaces, lowercased)
+    //         AND exact normalized phone (+880 / 880 -> 0, stripped spaces/dashes)
+    // Rule 2: Strict Category Isolation (clients ONLY with clients, vendors ONLY with vendors)
+    // Rule 3: Unchanged budget, history (income, expense, discount), projectType & date -> P-1, P-2, P-3...
+    // =========================================================================
+    function normalizeEntityName(name) {
+      if (name === null || name === undefined) return '';
+      return String(name).trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function normalizeEntityPhone(phone) {
+      if (phone === null || phone === undefined) return '';
+      // Convert Bengali numerals if any to English digits first
+      const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      let cleaned = String(phone).replace(/[০-৯]/g, d => bnToEn[d] || d);
+      // Remove spaces, dashes, parentheses, dots
+      cleaned = cleaned.replace(/[\s\-\(\)\.]/g, '');
+      // Standardize Bangladesh country prefix (+880 or 880 followed by 10 digits -> 0 + 10 digits)
+      if (cleaned.startsWith('+880') && cleaned.length >= 14) {
+        cleaned = '0' + cleaned.slice(4);
+      } else if (cleaned.startsWith('880') && cleaned.length >= 13) {
+        cleaned = '0' + cleaned.slice(3);
+      }
+      return cleaned.toLowerCase();
+    }
+
+    function buildStrictMergeKey(entity, forcedCategory) {
+      const normName = normalizeEntityName(entity.name);
+      const normPhone = normalizeEntityPhone(entity.phone);
+      // Both normalized name AND normalized phone must be non-empty to allow merging
+      if (!normName || !normPhone) return null;
+      return `${forcedCategory}::${normName}::${normPhone}`;
+    }
+
+    function extractRawProjectsFromRecord(record, fallbackPrefix = 'legacy') {
+      if (record.projects) {
+        const rawArr = Array.isArray(record.projects)
+          ? record.projects
+          : Object.keys(record.projects).map(k => ({ id: k, ...record.projects[k] }));
+        if (rawArr.length > 0) {
+          return rawArr.map((p, idx) => ({
+            id: p.id || `p_${fallbackPrefix}_${idx + 1}`,
+            name: p.name || record.project || `Project ${idx + 1}`,
+            projectType: p.projectType || record.projectType || '',
+            budget: parseFloat(p.budget) || 0,
+            date: p.date || record.date || todayLocalDateStr,
+            history: Array.isArray(p.history)
+              ? p.history
+              : (p.history ? Object.keys(p.history).map(k => ({ id: k, ...p.history[k] })) : [])
+          }));
+        }
+      }
+
+      const legacyHistory = Array.isArray(record.history)
+        ? record.history
+        : (record.history ? Object.keys(record.history).map(k => ({ id: k, ...record.history[k] })) : []);
+
+      return [{
+        id: `p_${fallbackPrefix}_1`,
+        name: record.project || 'Main Project',
+        projectType: record.projectType || '',
+        budget: parseFloat(record.budget) || 0,
+        date: record.date || todayLocalDateStr,
+        history: legacyHistory
+      }];
+    }
+
+    function sortAndReindexProjects(projectsList) {
+      // Preserve chronological order (oldest -> P-1, next -> P-2, P-3...) without altering any amount/date/history
+      const sorted = [...projectsList].sort((a, b) => {
+        const da = a.date || '9999-12-31';
+        const db = b.date || '9999-12-31';
+        if (da !== db) return da.localeCompare(db);
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      const usedIds = new Set();
+      return sorted.map((p, idx) => {
+        let safeId = p.id || `p_${idx + 1}`;
+        if (usedIds.has(safeId)) {
+          safeId = `${safeId}_${idx + 1}`;
+        }
+        usedIds.add(safeId);
+        return {
+          ...p,
+          id: safeId,
+          code: `P-${idx + 1}`,
+          budget: parseFloat(p.budget) || 0,
+          history: Array.isArray(p.history) ? p.history : []
+        };
+      });
+    }
+
+    /**
+     * Consolidates duplicate entries within a single category ('client' or 'vendor').
+     * Returns { consolidatedList, mergeOperations } where mergeOperations contains
+     * primary updates and redundant keys to clean up safely in Firebase.
+     */
+    function consolidateCategoryRecords(rawRecords, category) {
+      const groupedMap = new Map();
+      const unmergeableList = [];
+
+      rawRecords.forEach(rec => {
+        const key = buildStrictMergeKey(rec, category);
+        if (!key) {
+          // Missing name or phone -> never merge, keep untouched
+          const projects = sortAndReindexProjects(extractRawProjectsFromRecord(rec, rec.id));
+          unmergeableList.push({
+            ...rec,
+            entityType: category,
+            projects
+          });
+          return;
+        }
+
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, []);
+        }
+        groupedMap.get(key).push(rec);
+      });
+
+      const consolidatedList = [];
+      const mergeOperations = [];
+
+      groupedMap.forEach((group) => {
+        if (group.length === 1) {
+          const single = group[0];
+          const projects = sortAndReindexProjects(extractRawProjectsFromRecord(single, single.id));
+          consolidatedList.push({
+            ...single,
+            entityType: category,
+            projects
+          });
+        } else {
+          // Multiple records match exact normalized name + normalized phone in the SAME category!
+          // Keep the earliest/primary record ID, preserve all projects & histories 100% intact.
+          const primary = group[0];
+          const redundantRecords = group.slice(1);
+
+          let combinedProjects = [];
+          group.forEach((item, gIdx) => {
+            const itemProjects = extractRawProjectsFromRecord(item, `${item.id}_${gIdx}`);
+            combinedProjects = combinedProjects.concat(itemProjects);
+          });
+
+          const reindexedProjects = sortAndReindexProjects(combinedProjects);
+          const totalCombinedBudget = reindexedProjects.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
+          const firstProj = reindexedProjects[0] || {};
+
+          const mergedRecord = {
+            ...primary,
+            entityType: category,
+            name: primary.name.trim().replace(/\s+/g, ' '),
+            phone: primary.phone.trim(),
+            project: firstProj.name || primary.project || '',
+            projectType: firstProj.projectType || primary.projectType || '',
+            budget: totalCombinedBudget,
+            projects: reindexedProjects,
+            history: null
+          };
+
+          consolidatedList.push(mergedRecord);
+
+          mergeOperations.push({
+            category,
+            primaryId: primary.id,
+            mergedPayload: {
+              entityType: category,
+              name: mergedRecord.name,
+              phone: mergedRecord.phone,
+              project: mergedRecord.project,
+              projectType: mergedRecord.projectType,
+              budget: mergedRecord.budget,
+              projects: reindexedProjects,
+              history: null
+            },
+            redundantIds: redundantRecords.map(r => r.id),
+            mergedCount: group.length
+          });
+        }
+      });
+
+      return {
+        consolidatedList: [...consolidatedList, ...unmergeableList],
+        mergeOperations
+      };
+    }
+
+    async function persistMergeOperationsSafely(operations) {
+      if (!databasePathRef || !operations || operations.length === 0 || isAutoMergingInProgress) return;
+      isAutoMergingInProgress = true;
+      try {
+        let totalMergedCards = 0;
+        for (const op of operations) {
+          const nodeName = op.category === 'vendor' ? 'vendors' : 'clients';
+          // Step 1: Write the consolidated projects (P-1, P-2...) safely to the primary record first
+          await databasePathRef.child(nodeName).child(op.primaryId).update(op.mergedPayload);
+          // Step 2: Only after primary record update succeeds, remove redundant duplicate nodes
+          for (const dupId of op.redundantIds) {
+            if (dupId && dupId !== op.primaryId) {
+              await databasePathRef.child(nodeName).child(dupId).remove();
+              totalMergedCards++;
+            }
+          }
+        }
+        if (totalMergedCards > 0) {
+          showMergeToast(
+            "নিরাপদ অটো-মার্জ সম্পন্ন",
+            `একই নাম ও মোবাইল নম্বর মিলে যাওয়ায় ${totalMergedCards}টি ডুপ্লিকেট এন্ট্রি P-1, P-2... আকারে এক কার্ডে সংযুক্ত হয়েছে।`
+          );
+        }
+      } catch (err) {
+        console.error("Safe merge sync error:", err);
+      } finally {
+        isAutoMergingInProgress = false;
+      }
+    }
 
     function getLocalDateString(d = new Date()) {
       const year = d.getFullYear();
@@ -1319,7 +1623,7 @@
           console.log('Contact selection cancelled or failed:', ex);
         }
       } else {
-        alert('আপনার ব্রাউজারে Contact Picker API সাপোর্ট করে না। অনুগ্রহ করে ম্যানুয়ালি নম্বর লিখুন।');
+        showMessageModal('আপনার ব্রাউজারে Contact Picker API সাপোর্ট করে না। অনুগ্রহ করে ম্যানুয়ালি নম্বর লিখুন।');
       }
     }
 
@@ -1412,7 +1716,7 @@
             }
             closePasscodeModal();
           } else {
-            alert("ভুল পাসকোড!");
+            showMessageModal("ভুল পাসকোড!");
             e.target.value = "";
           }
         }
@@ -1450,7 +1754,7 @@
           }
           closePasscodeModal();
         } else {
-          alert("ভুল পাসকোড!");
+          showMessageModal("ভুল পাসকোড!");
           if (input) input.value = "";
         }
       });
@@ -1753,7 +2057,6 @@
       let officeCostLines = [];
       let capitalLines = [];
 
-      // ১. ক্লায়েন্ট ও প্রজেক্ট থেকে আয় এবং প্রজেক্ট খরচ
       farmData.forEach(c => {
         const projects = normalizeClientProjects(c);
         projects.forEach(p => {
@@ -1773,7 +2076,6 @@
         });
       });
 
-      // ২. অফিস খরচ
       officeExpenses.forEach(oe => {
         if (!isTargetPeriod(oe.date)) return;
         const amt = parseFloat(oe.amount) || 0;
@@ -1784,7 +2086,6 @@
         officeCostLines.push(`- ${desc}: ৳${amt.toLocaleString('en-IN')}`);
       });
 
-      // ৩. মূলধন লেনদেন (জমা ও উত্তোলন)
       ownerTransactions.forEach(ow => {
         if (!isTargetPeriod(ow.date)) return;
         const amt = parseFloat(ow.amount) || 0;
@@ -1846,9 +2147,17 @@
 
     window.copySummaryToClipboard = function() {
       const text = generateMonthSummaryText();
-      navigator.clipboard.writeText(text).then(() => {
-        alert("সফলভাবে কপি হয়েছে!");
-      });
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showMessageModal("সফলভাবে কপি হয়েছে!");
+      } catch (err) {
+        showMessageModal("কপি করতে সমস্যা হয়েছে।");
+      }
+      document.body.removeChild(textArea);
     };
 
     window.shareSummaryToWhatsApp = function() {
@@ -1973,7 +2282,7 @@
     if (loginBtn) {
       loginBtn.addEventListener('click', () => {
         const provider = new firebase.auth.GoogleAuthProvider();
-        auth.signInWithPopup(provider).catch(err => alert("Login failed: " + err.message));
+        auth.signInWithPopup(provider).catch(err => showMessageModal("Login failed: " + err.message));
       });
     }
 
@@ -2028,31 +2337,46 @@
               databasePathRef.child('clients').once('value'),
               databasePathRef.child('vendors').once('value')
           ]).then(([clientSnap, vendorSnap]) => {
-              farmData = [];
+              const rawClients = [];
+              const rawVendors = [];
 
+              // 1. Collect raw clients ONLY from 'clients' node
               clientSnap.forEach(childSnapshot => {
                   const val = childSnapshot.val();
-                  if(!val.history) val.history = [];
-                  else if(!Array.isArray(val.history)) {
-                      val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
-                  }
-                  if (val.projects && !Array.isArray(val.projects)) {
-                      val.projects = Object.keys(val.projects).map(k => ({ id: k, ...val.projects[k] }));
-                  }
-                  farmData.push({ id: childSnapshot.key, ...val, entityType: val.entityType || 'client' });
+                  rawClients.push({
+                    id: childSnapshot.key,
+                    ...val,
+                    entityType: 'client'
+                  });
               });
 
+              // 2. Collect raw vendors ONLY from 'vendors' node
               vendorSnap.forEach(childSnapshot => {
                   const val = childSnapshot.val();
-                  if(!val.history) val.history = [];
-                  else if(!Array.isArray(val.history)) {
-                      val.history = Object.keys(val.history).map(k => ({ id: k, ...val.history[k] }));
-                  }
-                  if (val.projects && !Array.isArray(val.projects)) {
-                      val.projects = Object.keys(val.projects).map(k => ({ id: k, ...val.projects[k] }));
-                  }
-                  farmData.push({ id: childSnapshot.key, ...val, entityType: 'vendor' });
+                  rawVendors.push({
+                    id: childSnapshot.key,
+                    ...val,
+                    entityType: 'vendor'
+                  });
               });
+
+              // 3. Strictly consolidate within each isolated category (clients with clients, vendors with vendors)
+              const clientMergeResult = consolidateCategoryRecords(rawClients, 'client');
+              const vendorMergeResult = consolidateCategoryRecords(rawVendors, 'vendor');
+
+              farmData = [
+                ...clientMergeResult.consolidatedList,
+                ...vendorMergeResult.consolidatedList
+              ];
+
+              const allMergeOps = [
+                ...clientMergeResult.mergeOperations,
+                ...vendorMergeResult.mergeOperations
+              ];
+
+              if (allMergeOps.length > 0) {
+                persistMergeOperationsSafely(allMergeOps);
+              }
 
               uiUpdatePipeline();
           });
@@ -2347,7 +2671,6 @@
 
       const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-      // 1. Live Search Filter (Client Name, Mobile, Project Name/Category, Vendor Name like ARC SIGN / ENG SIGN, Notes)
       let filtered = farmData.filter(c => {
         if (!query) return true;
         const projects = normalizeClientProjects(c);
@@ -2368,7 +2691,6 @@
         return matchClient || matchProj;
       });
 
-      // 2. Status Filter (All / Due / Paid)
       filtered = filtered.filter(c => {
         const isVendor = (c.entityType === 'vendor');
         const projects = normalizeClientProjects(c);
@@ -2507,16 +2829,14 @@
       };
 
       const hasAnyMatchingProject = Boolean(activeQuery) && projects.some(p => isSingleProjectMatch(p, activeQuery));
-
       const shouldAutoExpand = Boolean(activeQuery) && (isClientDirectMatch || hasAnyMatchingProject);
 
-      // সর্বশেষ (Last) প্রজেক্ট সবার উপরে দেখানোর জন্য ক্রম উল্টানো হলো (P-1, P-2 কোড অপরিবর্তিত রেখে)
+      // Show latest project at top while keeping P-1, P-2, P-3... codes intact
       const displayProjects = [...projects].reverse();
 
       const projectCardsHtml = displayProjects.map((p) => {
         const isProjMatched = Boolean(activeQuery) && isSingleProjectMatch(p, activeQuery);
 
-        // সার্চ করলে এবং নির্দিষ্ট প্রজেক্ট ম্যাচ করলে শুধুমাত্র মিলে যাওয়া প্রজেক্ট কার্ডটি দেখাবে (বাকিগুলো গুটানো/লুকানো থাকবে)
         if (activeQuery && hasAnyMatchingProject && !isProjMatched) {
           return '';
         }
@@ -2547,7 +2867,6 @@
         const pNetProfit = pPaid - (pOwnCost + pVendorCost);
         const dropdownId = `entry-dropdown-${c.id}-${p.id}`;
 
-        // Side-by-side inline badge and transaction description/label in each ledger row
         const txRowsHtml = pHistory.map((t, idx) => {
           let badgeText = '';
           let badgeClass = '';
@@ -2594,7 +2913,6 @@
           `;
         }).join('');
 
-        // Thicker border (border-2 border-slate-300) + clear hover feedback + search highlight on matched project
         const projCardHover = isVendor
           ? 'hover:border-violet-500 hover:bg-violet-50/15 hover:shadow-md'
           : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
@@ -2707,7 +3025,7 @@
 
       return `
         <div class="bg-white ${defaultCardBorder} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Clean Client/Vendor Card Header: Line 1 = Name + Round Count Badge, Line 2 = Customer / Vendor -->
+          <!-- Clean Client/Vendor Card Header -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3 flex items-center justify-between cursor-pointer transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -2841,22 +3159,23 @@
 
     function saveClientProjectsToFirebase(client, updatedProjects, callback) {
       if (!databasePathRef) {
-        alert("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!");
+        showMessageModal("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!");
         return;
       }
       const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
-      const totalBudget = updatedProjects.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
-      const firstProj = updatedProjects[0] || {};
+      const reindexed = sortAndReindexProjects(updatedProjects);
+      const totalBudget = reindexed.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
+      const firstProj = reindexed[0] || {};
 
       databasePathRef.child(targetNode).child(client.id).update({
-        projects: updatedProjects,
+        projects: reindexed,
         project: firstProj.name || client.project || '',
         projectType: firstProj.projectType || client.projectType || '',
         budget: totalBudget,
         history: null
       }).then(() => {
         if (callback) callback();
-      }).catch(err => alert("Error: " + err.message));
+      }).catch(err => showMessageModal("Error: " + err.message));
     }
 
     document.getElementById('pa-project-form').addEventListener('submit', (e) => {
@@ -3110,26 +3429,71 @@
       }
     };
 
+    // =========================================================================
+    // NEW CLIENT / VENDOR SUBMISSION WITH STRICT AUTO-MERGE PROTECTION
+    // =========================================================================
     document.getElementById('quick-client-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        if(!databasePathRef) { alert("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!"); return; }
+        if(!databasePathRef) { showMessageModal("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!"); return; }
     
         const budgetValue = parseFloat(document.getElementById('qc-budget').value) || 0;
-        const entryType = document.getElementById('qc-entry-type').value;
+        const entryType = document.getElementById('qc-entry-type').value === 'vendor' ? 'vendor' : 'client';
+        const rawName = document.getElementById('qc-name').value.trim().replace(/\s+/g, ' ');
+        const rawPhone = document.getElementById('qc-phone').value.trim();
         const projName = document.getElementById('qc-project').value.trim();
         const projType = document.getElementById('qc-project-type').value.trim();
-        const projDate = document.getElementById('qc-date').value;
+        const projDate = document.getElementById('qc-date').value || getLocalDateString();
+
+        const normInputName = normalizeEntityName(rawName);
+        const normInputPhone = normalizeEntityPhone(rawPhone);
+
+        // Strictly check ONLY within the SAME category ('client' with 'client', 'vendor' with 'vendor')
+        const matchingExisting = (normInputName && normInputPhone)
+          ? farmData.find(item =>
+              (item.entityType || 'client') === entryType &&
+              normalizeEntityName(item.name) === normInputName &&
+              normalizeEntityPhone(item.phone) === normInputPhone
+            )
+          : null;
+
+        if (matchingExisting) {
+          // Exact match found in same category! Append as next project (P-2, P-3...) without touching existing projects
+          const existingProjects = normalizeClientProjects(matchingExisting);
+          const newSubProject = {
+            id: 'p_' + Date.now(),
+            name: projName,
+            projectType: projType,
+            budget: budgetValue,
+            date: projDate,
+            history: []
+          };
+          const updatedProjects = sortAndReindexProjects([...existingProjects, newSubProject]);
+          const assignedCode = `P-${updatedProjects.length}`;
+
+          saveClientProjectsToFirebase(matchingExisting, updatedProjects, () => {
+            closeQuickModal();
+            e.target.reset();
+            document.getElementById('qc-date').value = getLocalDateString();
+            showMergeToast(
+              "একই কার্ডে যুক্ত হয়েছে (" + assignedCode + ")",
+              `${matchingExisting.name} (${matchingExisting.phone})-এর আগের হিসাব অপরিবর্তিত রেখে নতুন প্রজেক্টটি ${assignedCode} হিসেবে যুক্ত করা হয়েছে।`
+            );
+          });
+          return;
+        }
     
+        // No exact normalized name + phone match in this category -> Create new card with P-1
         const newItem = {
             entityType: entryType, 
-            name: document.getElementById('qc-name').value.trim(),
-            phone: document.getElementById('qc-phone').value.trim(),
+            name: rawName,
+            phone: rawPhone,
             project: projName,
             projectType: projType, 
             budget: budgetValue,
             date: projDate,
             projects: [{
               id: 'p_' + Date.now(),
+              code: 'P-1',
               name: projName,
               projectType: projType,
               budget: budgetValue,
@@ -3144,12 +3508,12 @@
             closeQuickModal();
             e.target.reset();
             document.getElementById('qc-date').value = getLocalDateString();
-        }).catch(err => alert("Error: " + err.message));
+        }).catch(err => showMessageModal("Error: " + err.message));
     });
 
 	document.getElementById('quick-tx-form').addEventListener('submit', (e) => {
 	    e.preventDefault();
-	    if(!databasePathRef) { alert("লগইন করুন!"); return; }
+	    if(!databasePathRef) { showMessageModal("লগইন করুন!"); return; }
 	
 	    const combinedVal = document.getElementById('qt-client-select').value;
 	    const [clientId, projId] = combinedVal.split('::');
@@ -3184,7 +3548,7 @@
 
     document.getElementById('quick-office-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if(!databasePathRef) { alert("লগইন করুন!"); return; }
+      if(!databasePathRef) { showMessageModal("লগইন করুন!"); return; }
 
       const entryType = document.getElementById('qo-entry-type').value;
       const amount = parseFloat(document.getElementById('qo-amount').value) || 0;
@@ -3219,7 +3583,7 @@
 	        if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
 	            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
 	            if (!available) {
-	                alert("আপনার ডিভাইসে ফিঙ্গারপ্রিন্ট সেট করা নেই।");
+	                showMessageModal("আপনার ডিভাইসে ফিঙ্গারপ্রিন্ট সেট করা নেই।");
 	                return;
 	            }
 	        }
@@ -3423,13 +3787,16 @@
         const client = farmData.find(c => c.id === itemId);
         const targetNode = (client && client.entityType === 'vendor') ? 'vendors' : 'clients';
         databasePathRef.child(targetNode).child(itemId).update({
-          name: document.getElementById('action-client-name').value.trim(),
+          name: document.getElementById('action-client-name').value.trim().replace(/\s+/g, ' '),
           phone: document.getElementById('action-client-phone').value.trim()
         }).then(() => { closeActionModal(); });
 
       } else if (itemType === 'sub_project_edit') {
         const client = farmData.find(c => c.id === itemId);
         if (!client) return;
+        const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
+        const updatedName = document.getElementById('action-client-name').value.trim().replace(/\s+/g, ' ');
+        const updatedPhone = document.getElementById('action-client-phone').value.trim();
         const projects = normalizeClientProjects(client).map(p => {
           if (p.id === projId) {
             return {
@@ -3441,7 +3808,18 @@
           }
           return p;
         });
-        saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+        const reindexed = sortAndReindexProjects(projects);
+        const totalBudget = reindexed.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
+        const firstProj = reindexed[0] || {};
+        databasePathRef.child(targetNode).child(client.id).update({
+          name: updatedName,
+          phone: updatedPhone,
+          projects: reindexed,
+          project: firstProj.name || client.project || '',
+          projectType: firstProj.projectType || client.projectType || '',
+          budget: totalBudget,
+          history: null
+        }).then(() => closeActionModal());
 
       } else if (itemType === 'proj_tx_edit') {
         const client = farmData.find(c => c.id === itemId);
@@ -3491,47 +3869,48 @@
     });
 
     window.executeDeleteAction = function() {
-	    if(!confirm("সত্যিই এই তথ্যটি মুছে ফেলতে চান?")) return;
-	    if(!databasePathRef) return;
-	
-	    const itemType = document.getElementById('action-item-type').value;
-	    const itemId = document.getElementById('action-item-id').value;
-	    const projId = document.getElementById('action-proj-id').value;
-	    const subId = document.getElementById('action-sub-id').value;
-	
-	    if (itemType === 'client_edit') {
-	      const item = farmData.find(c => c.id === itemId);
-	      const targetNode = (item && item.entityType === 'vendor') ? 'vendors' : 'clients';
-	      databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
+      showConfirmModal("সত্যিই এই তথ্যটি মুছে ফেলতে চান?", () => {
+        if(!databasePathRef) return;
 
-	    } else if (itemType === 'sub_project_edit') {
-	      const client = farmData.find(c => c.id === itemId);
-	      if (!client) return;
-	      const projects = normalizeClientProjects(client).filter(p => p.id !== projId);
-	      if (projects.length === 0) {
-	        const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
-	        databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
-	      } else {
-	        saveClientProjectsToFirebase(client, projects, () => closeActionModal());
-	      }
+        const itemType = document.getElementById('action-item-type').value;
+        const itemId = document.getElementById('action-item-id').value;
+        const projId = document.getElementById('action-proj-id').value;
+        const subId = document.getElementById('action-sub-id').value;
 
-	    } else if (itemType === 'proj_tx_edit') {
-	      const client = farmData.find(c => c.id === itemId);
-	      if (!client) return;
-	      const projects = normalizeClientProjects(client).map(p => {
-	        if (p.id === projId) {
-	          p.history = (p.history || []).filter(t => t.id !== subId);
-	        }
-	        return p;
-	      });
-	      saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+        if (itemType === 'client_edit') {
+          const item = farmData.find(c => c.id === itemId);
+          const targetNode = (item && item.entityType === 'vendor') ? 'vendors' : 'clients';
+          databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
 
-	    } else if (itemType === 'office_exp_edit') {
-	      databasePathRef.child('office_expenses').child(itemId).remove().then(() => closeActionModal());
-	    } else if (itemType === 'owner_tx_edit') {
-	      databasePathRef.child('owner_transactions').child(itemId).remove().then(() => closeActionModal());
-	    }
-	};
+        } else if (itemType === 'sub_project_edit') {
+          const client = farmData.find(c => c.id === itemId);
+          if (!client) return;
+          const projects = normalizeClientProjects(client).filter(p => p.id !== projId);
+          if (projects.length === 0) {
+            const targetNode = (client.entityType === 'vendor') ? 'vendors' : 'clients';
+            databasePathRef.child(targetNode).child(itemId).remove().then(() => closeActionModal());
+          } else {
+            saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+          }
+
+        } else if (itemType === 'proj_tx_edit') {
+          const client = farmData.find(c => c.id === itemId);
+          if (!client) return;
+          const projects = normalizeClientProjects(client).map(p => {
+            if (p.id === projId) {
+              p.history = (p.history || []).filter(t => t.id !== subId);
+            }
+            return p;
+          });
+          saveClientProjectsToFirebase(client, projects, () => closeActionModal());
+
+        } else if (itemType === 'office_exp_edit') {
+          databasePathRef.child('office_expenses').child(itemId).remove().then(() => closeActionModal());
+        } else if (itemType === 'owner_tx_edit') {
+          databasePathRef.child('owner_transactions').child(itemId).remove().then(() => closeActionModal());
+        }
+      });
+    };
   </script>
 </body>
 </html>
