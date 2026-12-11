@@ -697,17 +697,28 @@
     <!-- TAB 2: PROJECTS / CLIENT MULTI-PROJECT ACCORDION VIEW: সার্চ, ফিল্টার ও ক্লায়েন্ট/ভেন্ডর প্রজেক্ট কার্ড -->
     <div id="tab-journal-view" class="tab-content space-y-4 hidden">
       
-      <!-- UNIFIED LIVE SEARCH BAR WITH INTEGRATED CLIENT FILTER CARD -->
-      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- UNIFIED LIVE SEARCH BAR WITH INTEGRATED CLIENT, MONTH/YEAR & STATUS FILTER CARD -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <div class="relative flex-1 w-full flex items-center gap-2">
 		  <div class="relative flex-1">
-		    <input type="text" id="search-input" placeholder="ক্লায়েন্ট, মোবাইল, প্রজেক্ট বা ভেন্ডর" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-4 py-2 outline-none focus:border-rose-600 transition">
+		    <input type="text" id="search-input" placeholder="ক্লায়েন্ট, মোবাইল, প্রজেক্ট বা ভেন্ডর" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-14 py-2 outline-none focus:border-rose-600 transition">
 		    <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
+		    <button type="button" id="clear-search-btn" onclick="clearJournalSearch()" class="hidden absolute right-2.5 top-1.5 text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition cursor-pointer" title="সার্চ মুছুন">✕</button>
 		  </div>
 		  <span id="searchCountBadge" class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold text-rose-600 bg-rose-50 rounded-full border border-rose-100 min-w-[28px] h-7 shadow-sm">0</span>
 		</div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+          <!-- Month & Year Filter -->
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl">
+            <input type="month" id="journal-month-filter" class="bg-transparent text-rose-600 font-bold font-mono text-[11px] outline-none cursor-pointer" title="মাস অনুযায়ী ফিল্টার">
+            <select id="journal-year-filter" class="bg-transparent text-rose-600 font-bold font-mono text-[11px] outline-none cursor-pointer" title="সাল অনুযায়ী ফিল্টার">
+              <option value="">সব সাল</option>
+            </select>
+            <button type="button" onclick="resetJournalDateFilter()" class="text-[10px] text-slate-600 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 cursor-pointer transition" title="মাস ও সাল রিসেট">All</button>
+          </div>
+
+          <!-- Status Filter (All / Due / Paid) -->
           <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button onclick="setClientFilter('all')" id="client-filter-all" class="client-filter-btn px-3 py-1.5 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white shadow-xs">All</button>
             <button onclick="setClientFilter('due')" id="client-filter-due" class="client-filter-btn px-3 py-1.5 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-amber-600">Due</button>
@@ -1293,12 +1304,7 @@
 
     // =========================================================================
     // STRICT NORMALIZATION & 100% SAFE MERGE ENGINE
-    // Rule 1: Exact normalized name (trimmed, collapsed spaces, lowercased)
-    //         AND exact normalized phone (+880 / 880 -> 0, stripped spaces/dashes)
-    // Rule 2: Strict Category Isolation (clients ONLY with clients, vendors ONLY with vendors)
-    // Rule 3: Unchanged budget, history (income, expense, discount), projectType & date -> P-1, P-2, P-3...
     // =========================================================================
-    // ২. নাম, ফোন ও ক্যাটেগরি ভিত্তিক নিরাপদ অটো-মার্জ ইঞ্জিন
     function normalizeEntityName(name) {
       if (name === null || name === undefined) return '';
       return String(name).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1530,14 +1536,25 @@
 
     function populateYearDropdowns() {
       const yearFilterEl = document.getElementById('year-filter');
-      if (!yearFilterEl) return;
-      yearFilterEl.innerHTML = '';
-      for (let y = 2021; y <= 2030; y++) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.innerText = y;
-        if (y === currentYearNum) opt.selected = true;
-        yearFilterEl.appendChild(opt);
+      if (yearFilterEl) {
+        yearFilterEl.innerHTML = '';
+        for (let y = 2021; y <= 2030; y++) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.innerText = y;
+          if (y === currentYearNum) opt.selected = true;
+          yearFilterEl.appendChild(opt);
+        }
+      }
+
+      const jYearEl = document.getElementById('journal-year-filter');
+      if (jYearEl && jYearEl.options.length <= 1) {
+        for (let y = 2021; y <= 2030; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.innerText = String(y);
+          jYearEl.appendChild(opt);
+        }
       }
     }
     populateYearDropdowns();
@@ -1548,16 +1565,75 @@
       uiUpdatePipeline();
     };
 
-    if (searchInput) {
-      searchInput.addEventListener('input', () => {
-        renderClientCards();
-      });
+    // =========================================================================
+    // ENHANCED SEARCH, MONTH/YEAR & STATUS FILTER CONTROLLERS
+    // =========================================================================
+    function updateClearSearchButtonVisibility() {
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (!clearBtn || !searchInput) return;
+      if (searchInput.value.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    window.clearJournalSearch = function() {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      updateClearSearchButtonVisibility();
+      renderClientCards();
+    };
+
+    window.resetJournalDateFilter = function() {
+      const jMonth = document.getElementById('journal-month-filter');
+      const jYear = document.getElementById('journal-year-filter');
+      if (jMonth) jMonth.value = '';
+      if (jYear) jYear.value = '';
+      renderClientCards();
+    };
+
+    function initJournalFilterListeners() {
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          updateClearSearchButtonVisibility();
+          renderClientCards();
+        });
+      }
+
+      const jMonth = document.getElementById('journal-month-filter');
+      const jYear = document.getElementById('journal-year-filter');
+
+      if (jMonth) {
+        jMonth.addEventListener('change', () => {
+          if (jMonth.value && jYear) {
+            jYear.value = jMonth.value.split('-')[0];
+          }
+          renderClientCards();
+        });
+      }
+
+      if (jYear) {
+        jYear.addEventListener('change', () => {
+          if (jMonth && jMonth.value && jYear.value && !jMonth.value.startsWith(jYear.value)) {
+            jMonth.value = '';
+          }
+          renderClientCards();
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJournalFilterListeners);
+    } else {
+      initJournalFilterListeners();
     }
 
     // ==========================================
     // NORMALIZE CLIENT MULTI-PROJECT STRUCTURE
     // ==========================================
-    // ৩. ক্লায়েন্ট/ভেন্ডরের মাল্টি-প্রজেক্ট (P-1, P-2...) ডেটা নরমালাইজেশন ও লেনদেন হেল্পার
     function normalizeClientProjects(client) {
       if (client.projects && Array.isArray(client.projects) && client.projects.length > 0) {
         return client.projects.map((p, idx) => ({
@@ -2004,6 +2080,9 @@
 
     window.printSearchResults = function() {
       const query = searchInput ? searchInput.value.trim() : '';
+      const jMonthVal = document.getElementById('journal-month-filter')?.value || '';
+      const jYearVal = document.getElementById('journal-year-filter')?.value || '';
+      const periodLabel = jMonthVal ? `মাস: ${jMonthVal}` : (jYearVal ? `সাল: ${jYearVal}` : 'সকল সময়');
       const container = document.getElementById('client-cards-container').innerHTML;
       const htmlContent = `
         <!DOCTYPE html>
@@ -2020,7 +2099,7 @@
           <body>
             <div class="mb-4 pb-2 border-b">
               <h2 class="text-xl font-bold">ডিজিটাল খাতা - প্রজেক্ট ও ক্লায়েন্ট রিপোর্ট</h2>
-              <p class="text-sm text-gray-600">খোঁজ করা শব্দ/ফিল্টার: "${query || 'সকল'}" | তারিখ: ${new Date().toLocaleDateString('bn-BD')}</p>
+              <p class="text-sm text-gray-600">খোঁজ করা শব্দ/ফিল্টার: "${query || 'সকল'}" | ${periodLabel} | স্ট্যাটাস: ${activeClientFilter.toUpperCase()} | তারিখ: ${new Date().toLocaleDateString('bn-BD')}</p>
             </div>
             <div>${container}</div>
           </body>
@@ -2103,30 +2182,50 @@
       let sectionsText = "";
 
       if (officeCostLines.length > 0) {
-        sectionsText += `📌 অফিস খরচ:\n${officeCostLines.join('\n')}\n\n`;
+        sectionsText += `📌 অফিস খরচ:
+${officeCostLines.join('
+')}
+
+`;
       }
 
       if (projectCostLines.length > 0) {
-        sectionsText += `📌 প্রজেক্ট খরচ:\n${projectCostLines.join('\n')}\n\n`;
+        sectionsText += `📌 প্রজেক্ট খরচ:
+${projectCostLines.join('
+')}
+
+`;
       }
 
       if (capitalLines.length > 0) {
-        sectionsText += `💼 মূলধন লেনদেন:\n${capitalLines.join('\n')}\n`;
+        sectionsText += `💼 মূলধন লেনদেন:
+${capitalLines.join('
+')}
+`;
       }
 
       if (!sectionsText.trim()) {
-        sectionsText = `এই সময়ের কোনো লেনদেন নেই।\n`;
+        sectionsText = `এই সময়ের কোনো লেনদেন নেই।
+`;
       }
 
-      return `📊 মাসিক হিসাব প্রতিবেদন: ${label}\n` +
-             `━━━━━━━━━━━━━━━━━━━━━━━\n` +
-             `🟢 আয়: ৳${totalIncome.toLocaleString('en-IN')}\n` +
-             `🔴 ব্যয়: ৳${totalExpense.toLocaleString('en-IN')}\n` +
-             `━━━━━━━━━━━━━━━━━━━━━━━\n` +
+      return `📊 মাসিক হিসাব প্রতিবেদন: ${label}
+` +
+             `━━━━━━━━━━━━━━━━━━━━━━━
+` +
+             `🟢 আয়: ৳${totalIncome.toLocaleString('en-IN')}
+` +
+             `🔴 ব্যয়: ৳${totalExpense.toLocaleString('en-IN')}
+` +
+             `━━━━━━━━━━━━━━━━━━━━━━━
+` +
              `${sectionsText}` +
-             `━━━━━━━━━━━━━━━━━━━━━━━\n` +
-             `💰 নিট লাভ/ক্ষতি: ৳${netProfitLoss.toLocaleString('en-IN')}\n` +
-             `━━━━━━━━━━━━━━━━━━━━━━━\n` +
+             `━━━━━━━━━━━━━━━━━━━━━━━
+` +
+             `💰 নিট লাভ/ক্ষতি: ৳${netProfitLoss.toLocaleString('en-IN')}
+` +
+             `━━━━━━━━━━━━━━━━━━━━━━━
+` +
              `_💡 ডিজিটাল খাতা স্মার্ট অ্যাপ দ্বারা প্রস্তুতকৃত_`;
     }
 
@@ -2611,7 +2710,6 @@
       `);
     }
 
-    // Updated Yearly Breakdown Table: ব্যালেন্স (৳) কলাম এখন মাসিক নেট ক্যাশ প্রবাহের ক্রমবর্ধমান ব্যালেন্স দেখায়
     function renderYearlyBreakdownTable() {
       const yearVal = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
       const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
@@ -2619,7 +2717,6 @@
       let tbodyHtml = '';
       let totalYrInc = 0, totalYrExp = 0, totalYrOwnerIn = 0, totalYrOwnerOut = 0;
 
-      // Include any net cash flow prior to January of selected year so cumulative balance matches monthly view
       let runningBalance = 0;
       const yearStartPrefix = `${yearVal}-01`;
       farmData.forEach(c => {
@@ -2704,69 +2801,158 @@
     }
 
     // =========================================================================
-    // PROJECT TAB: MULTI-PROJECT CLIENT ACCORDION, OWN COST & VENDOR COST
+    // PROJECT TAB: PRECISION SEARCH + MONTH/YEAR + ALL/DUE/PAID FILTER ENGINE
     // =========================================================================
-    // ৮. প্রজেক্ট ট্যাব: ক্লায়েন্ট/ভেন্ডর অ্যাকর্ডিয়ন কার্ড, P-1/P-2... প্রজেক্ট ও লেনদেন টেবিল রেন্ডার
+    function getProjectMetrics(proj, isVendor) {
+      let paid = 0, disc = 0, ownCost = 0, vendorCost = 0;
+      const history = proj.history || [];
+
+      history.forEach(t => {
+        const amt = parseFloat(t.amount) || 0;
+        const d = parseFloat(t.discount) || 0;
+        if (isVendor) {
+          if (t.type === 'expense') {
+            paid += amt;
+            disc += d;
+          }
+        } else {
+          if (t.type === 'income') {
+            paid += amt;
+            disc += d;
+          } else if (t.type === 'expense') {
+            if (t.costCategory === 'vendor' || t.vendorName) {
+              vendorCost += amt;
+            } else {
+              ownCost += amt;
+            }
+          }
+        }
+      });
+
+      const budget = parseFloat(proj.budget) || 0;
+      const due = Math.max(0, budget - (paid + disc));
+      const netProfit = paid - (ownCost + vendorCost);
+      return { budget, paid, disc, ownCost, vendorCost, due, netProfit };
+    }
+
+    function doesDateMatchJournalPeriod(dateStr, selectedMonth, selectedYear) {
+      if (!selectedMonth && !selectedYear) return true;
+      if (!dateStr) return false;
+      if (selectedMonth) return getDateMonthPrefix(dateStr) === selectedMonth;
+      if (selectedYear) return String(dateStr).substring(0, 4) === selectedYear;
+      return true;
+    }
+
+    function doesProjectMatchPeriod(proj, selectedMonth, selectedYear) {
+      if (!selectedMonth && !selectedYear) return true;
+      const projDateMatched = doesDateMatchJournalPeriod(proj.date, selectedMonth, selectedYear);
+      const txDateMatched = Array.isArray(proj.history) && proj.history.some(t =>
+        doesDateMatchJournalPeriod(t.date, selectedMonth, selectedYear)
+      );
+      return projDateMatched || txDateMatched;
+    }
+
+    function doesProjectMatchTokens(proj, tokens) {
+      if (!tokens || tokens.length === 0) return true;
+      const projHaystack = [
+        proj.name || '',
+        proj.projectType || '',
+        proj.code || '',
+        proj.date || ''
+      ].join(' ').toLowerCase();
+
+      const txHaystacks = (proj.history || []).map(t => [
+        t.vendorName || '',
+        t.details || '',
+        t.date || '',
+        String(t.amount || '')
+      ].join(' ').toLowerCase());
+
+      return tokens.every(tok =>
+        projHaystack.includes(tok) || txHaystacks.some(th => th.includes(tok))
+      );
+    }
+
+    function doesClientMatchTokens(client, tokens) {
+      if (!tokens || tokens.length === 0) return false;
+      const clientHaystack = [
+        client.name || '',
+        client.phone || '',
+        client.entityType || ''
+      ].join(' ').toLowerCase();
+
+      return tokens.every(tok => clientHaystack.includes(tok));
+    }
+
+    function doesProjectMatchStatusFilter(proj, isVendor, filterMode) {
+      if (filterMode === 'all') return true;
+      const { due } = getProjectMetrics(proj, isVendor);
+      if (filterMode === 'due') return due > 0;
+      if (filterMode === 'paid') return due === 0;
+      return true;
+    }
+
     function renderClientCards() {
       const container = document.getElementById('client-cards-container');
       if (!container) return;
 
-      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const rawQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const tokens = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+      const selectedMonth = document.getElementById('journal-month-filter')?.value || '';
+      const selectedYear = document.getElementById('journal-year-filter')?.value || '';
+      const hasPeriodFilter = Boolean(selectedMonth || selectedYear);
 
-      let filtered = farmData.filter(c => {
-        if (!query) return true;
-        const projects = normalizeClientProjects(c);
-        const matchClient = (c.name && c.name.toLowerCase().includes(query)) ||
-                            (c.phone && c.phone.toLowerCase().includes(query));
+      const preparedResults = [];
 
-        const matchProj = projects.some(p =>
-          (p.name && p.name.toLowerCase().includes(query)) ||
-          (p.projectType && p.projectType.toLowerCase().includes(query)) ||
-          (p.code && p.code.toLowerCase().includes(query)) ||
-          (p.history && p.history.some(t =>
-            (t.vendorName && t.vendorName.toLowerCase().includes(query)) ||
-            (t.details && t.details.toLowerCase().includes(query)) ||
-            (t.date && t.date.toLowerCase().includes(query))
-          ))
-        );
-
-        return matchClient || matchProj;
-      });
-
-      filtered = filtered.filter(c => {
+      farmData.forEach(c => {
         const isVendor = (c.entityType === 'vendor');
         const projects = normalizeClientProjects(c);
-        let totalBudget = 0, totalPaid = 0, totalDisc = 0;
+        const clientDirectMatched = tokens.length > 0 && doesClientMatchTokens(c, tokens);
 
-        projects.forEach(p => {
-          totalBudget += (p.budget || 0);
-          (p.history || []).forEach(t => {
-            if (isVendor) {
-              if (t.type === 'expense') {
-                totalPaid += (t.amount || 0);
-                totalDisc += (t.discount || 0);
-              }
-            } else {
-              if (t.type === 'income') {
-                totalPaid += (t.amount || 0);
-                totalDisc += (t.discount || 0);
-              }
-            }
-          });
+        // Step 1: Filter projects by Month/Year period
+        const periodProjects = projects.filter(p => doesProjectMatchPeriod(p, selectedMonth, selectedYear));
+        if (hasPeriodFilter && periodProjects.length === 0) return;
+
+        // Step 2: Filter projects by search tokens (specific project/vendor/tx match takes priority)
+        let textMatchedProjects = periodProjects;
+        let focusedBySpecificProject = false;
+
+        if (tokens.length > 0) {
+          const directProjMatches = periodProjects.filter(p => doesProjectMatchTokens(p, tokens));
+          if (directProjMatches.length > 0) {
+            textMatchedProjects = directProjMatches;
+            focusedBySpecificProject = true;
+          } else if (clientDirectMatched) {
+            textMatchedProjects = periodProjects;
+          } else {
+            return;
+          }
+        }
+
+        // Step 3: Filter projects by All / Due / Paid status
+        // If user explicitly searched a specific project/tx or is on All, filter individual projects by status;
+        // if Due/Paid is clicked on a client whose overall due matches, keep matching projects.
+        const statusMatchedProjects = textMatchedProjects.filter(p =>
+          doesProjectMatchStatusFilter(p, isVendor, activeClientFilter)
+        );
+
+        if (statusMatchedProjects.length === 0) return;
+
+        preparedResults.push({
+          client: c,
+          visibleProjects: statusMatchedProjects,
+          shouldExpand: Boolean(rawQuery || hasPeriodFilter),
+          focusedBySpecificProject,
+          clientDirectMatched
         });
-
-        let due = Math.max(0, totalBudget - (totalPaid + totalDisc));
-        if (activeClientFilter === 'due') return due > 0;
-        if (activeClientFilter === 'paid') return due === 0;
-        return true;
       });
 
       const countBadge = document.getElementById('searchCountBadge');
       if (countBadge) {
-        countBadge.innerText = filtered.length;
+        countBadge.innerText = preparedResults.length;
       }
 
-      if (filtered.length === 0) {
+      if (preparedResults.length === 0) {
         container.innerHTML = `
           <div class="bg-white p-8 rounded-2xl border-2 border-slate-200 text-center space-y-2">
             <p class="text-slate-400 text-sm">কোনো ক্লায়েন্ট বা প্রজেক্ট পাওয়া যায়নি</p>
@@ -2775,7 +2961,15 @@
         return;
       }
 
-      container.innerHTML = filtered.map(c => generateSingleCardHTML(c, query)).join('');
+      container.innerHTML = preparedResults.map(item =>
+        generateSingleCardHTML(item.client, {
+          rawQuery,
+          tokens,
+          visibleProjects: item.visibleProjects,
+          shouldExpand: item.shouldExpand,
+          focusedBySpecificProject: item.focusedBySpecificProject
+        })
+      ).join('');
       applyPrivacyToElements();
     }
 
@@ -2803,32 +2997,27 @@
       });
     });
 
-    function generateSingleCardHTML(c, activeQuery = '') {
+    function generateSingleCardHTML(c, filterMeta = {}) {
       const isVendor = (c.entityType === 'vendor');
-      const projects = normalizeClientProjects(c);
+      const allProjects = normalizeClientProjects(c);
+      const visibleProjects = Array.isArray(filterMeta.visibleProjects) ? filterMeta.visibleProjects : allProjects;
+      const tokens = Array.isArray(filterMeta.tokens) ? filterMeta.tokens : [];
+      const shouldAutoExpand = Boolean(filterMeta.shouldExpand);
+      const focusedBySpecificProject = Boolean(filterMeta.focusedBySpecificProject);
 
+      // Summary totals across the client's full record so client totals stay consistent
       let clientTotalBudget = 0;
       let clientTotalPaid = 0;
       let clientTotalDisc = 0;
 
-      projects.forEach(p => {
-        clientTotalBudget += (p.budget || 0);
-        (p.history || []).forEach(t => {
-          if (isVendor) {
-            if (t.type === 'expense') {
-              clientTotalPaid += (t.amount || 0);
-              clientTotalDisc += (t.discount || 0);
-            }
-          } else {
-            if (t.type === 'income') {
-              clientTotalPaid += (t.amount || 0);
-              clientTotalDisc += (t.discount || 0);
-            }
-          }
-        });
+      allProjects.forEach(p => {
+        const m = getProjectMetrics(p, isVendor);
+        clientTotalBudget += m.budget;
+        clientTotalPaid += m.paid;
+        clientTotalDisc += m.disc;
       });
 
-      let clientDue = Math.max(0, clientTotalBudget - (clientTotalPaid + clientTotalDisc));
+      const clientDue = Math.max(0, clientTotalBudget - (clientTotalPaid + clientTotalDisc));
 
       let dotColor = '#10b981';
       let textColor = '#059669';
@@ -2840,7 +3029,7 @@
         textColor = '#d97706';
       }
 
-      let statusBadge = `
+      const statusBadge = `
         <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: ${textColor}; font-weight: 600;">
           ${clientDue > 0 ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>` : ''} 
           <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor};"></span>
@@ -2850,30 +3039,7 @@
         ? 'border border-purple-300 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-sm'
         : 'border border-rose-300 hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-sm';
 
-      const isClientDirectMatch = Boolean(activeQuery) && (
-        (c.name && c.name.toLowerCase().includes(activeQuery)) ||
-        (c.phone && c.phone.toLowerCase().includes(activeQuery))
-      );
-
-      const isSingleProjectMatch = (proj, q) => {
-        if (!q) return false;
-        const directMatch =
-          (proj.name && proj.name.toLowerCase().includes(q)) ||
-          (proj.projectType && proj.projectType.toLowerCase().includes(q)) ||
-          (proj.code && proj.code.toLowerCase().includes(q)) ||
-          (proj.date && proj.date.toLowerCase().includes(q));
-        if (directMatch) return true;
-        return (proj.history || []).some(t =>
-          (t.vendorName && t.vendorName.toLowerCase().includes(q)) ||
-          (t.details && t.details.toLowerCase().includes(q)) ||
-          (t.date && t.date.toLowerCase().includes(q))
-        );
-      };
-
-      const hasAnyMatchingProject = Boolean(activeQuery) && projects.some(p => isSingleProjectMatch(p, activeQuery));
-      const shouldAutoExpand = Boolean(activeQuery) && (isClientDirectMatch || hasAnyMatchingProject);
-
-      const displayProjects = [...projects].sort((a, b) => {
+      const displayProjects = [...visibleProjects].sort((a, b) => {
         const da = a.date || '0000-00-00';
         const db = b.date || '0000-00-00';
         if (da !== db) return db.localeCompare(da);
@@ -2884,37 +3050,10 @@
       });
 
       const projectCardsHtml = displayProjects.map((p) => {
-        const isProjMatched = Boolean(activeQuery) && isSingleProjectMatch(p, activeQuery);
-
-        if (activeQuery && hasAnyMatchingProject && !isProjMatched) {
-          return '';
-        }
-        let pPaid = 0, pDisc = 0, pOwnCost = 0, pVendorCost = 0;
-        const pHistory = p.history || [];
-
-        pHistory.forEach(t => {
-          if (isVendor) {
-            if (t.type === 'expense') {
-              pPaid += (t.amount || 0);
-              pDisc += (t.discount || 0);
-            }
-          } else {
-            if (t.type === 'income') {
-              pPaid += (t.amount || 0);
-              pDisc += (t.discount || 0);
-            } else if (t.type === 'expense') {
-              if (t.costCategory === 'vendor' || t.vendorName) {
-                pVendorCost += (t.amount || 0);
-              } else {
-                pOwnCost += (t.amount || 0);
-              }
-            }
-          }
-        });
-
-        const pDue = Math.max(0, (p.budget || 0) - (pPaid + pDisc));
-        const pNetProfit = pPaid - (pOwnCost + pVendorCost);
+        const isProjMatched = tokens.length > 0 && doesProjectMatchTokens(p, tokens);
+        const { budget: pBudget, paid: pPaid, disc: pDisc, ownCost: pOwnCost, vendorCost: pVendorCost, due: pDue, netProfit: pNetProfit } = getProjectMetrics(p, isVendor);
         const dropdownId = `entry-dropdown-${c.id}-${p.id}`;
+        const pHistory = p.history || [];
 
         const txRowsHtml = pHistory.map((t, idx) => {
           let badgeText = '';
@@ -2966,7 +3105,7 @@
           ? 'hover:border-violet-500 hover:bg-violet-50/15 hover:shadow-md'
           : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
 
-        const projCardBorderClass = isProjMatched
+        const projCardBorderClass = (isProjMatched || focusedBySpecificProject)
           ? 'border-2 border-rose-500 ring-2 ring-rose-500/30 bg-rose-50/35 shadow-md'
           : `border-2 border-slate-300 ${projCardHover} bg-white`;
 
@@ -3018,7 +3157,7 @@
             <div class="grid ${!isVendor ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'} gap-1.5 text-center text-[11px]">
               <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">চুক্তি</span>
-                <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${(p.budget || 0).toLocaleString('en-IN')}</span>
+                <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${pBudget.toLocaleString('en-IN')}</span>
               </div>
               <div class="bg-emerald-50/50 px-2 py-1.5 rounded-lg border border-emerald-200/70">
                 <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'পরিশোধ' : 'জমা'}</span>
@@ -3078,7 +3217,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
-                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${projects.length}</span>
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${allProjects.length}</span>
                 </div>
                 <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
               </div>
@@ -3116,7 +3255,7 @@
 
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
               <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200">
-                <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${projects.length})</span>
+                <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${allProjects.length})</span>
                 <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
               </div>
               <div class="bg-emerald-50/50 px-2.5 py-2 rounded-xl border border-emerald-200">
@@ -3140,7 +3279,6 @@
     // =========================================================================
     // MULTI-PROJECT & COST MODAL HANDLERS
     // =========================================================================
-    // ৯. প্রজেক্ট, জমা, নিজস্ব খরচ, ভেন্ডর খরচ, অফিস খরচ ও মূলধন সেভ/আপডেট/ডিলিট হ্যান্ডলার
     window.openProjectActionModal = function(mode, clientId, projectId = '') {
       const modal = document.getElementById('projectActionModal');
       const titleEl = document.getElementById('projectActionModalTitle');
