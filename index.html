@@ -2432,9 +2432,9 @@
           <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor};"></span>
         </span>`;
 
-      const hoverEffect = isVendor 
-        ? 'hover:bg-violet-50/30 hover:border-violet-500 hover:shadow-md' 
-        : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
+      const defaultCardBorder = isVendor
+        ? 'border border-slate-200 hover:border-2 hover:border-violet-500 hover:bg-violet-50/30 hover:shadow-md'
+        : 'border border-rose-300 hover:border-2 hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
 
       const shouldAutoExpand = activeQuery && (
         projects.some(p =>
@@ -2622,11 +2622,11 @@
         `;
       }).join('');
 
-      const entityRoleLabel = isVendor ? 'Vendor' : 'Customer';
+      const entityRoleLabel = isVendor ? 'Vendor' : 'Client';
       const clientMoreId = `client-more-${c.id}`;
 
       return `
-        <div class="bg-white border-2 border-slate-200 rounded-2xl shadow-2xs overflow-hidden transition-all duration-200 ${hoverEffect}">
+        <div class="bg-white ${defaultCardBorder} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
           <!-- Clean Client/Vendor Card Header: Line 1 = Name + Round Count Badge, Line 2 = Customer / Vendor -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3 flex items-center justify-between cursor-pointer transition select-none">
             <div class="flex items-center gap-3 min-w-0">
