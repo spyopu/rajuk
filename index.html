@@ -2486,14 +2486,40 @@
         ? 'border border-purple-300 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-sm'
         : 'border border-rose-300 hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-sm';
 
-      const shouldAutoExpand = activeQuery && (
-        projects.some(p =>
-          (p.name && p.name.toLowerCase().includes(activeQuery)) ||
-          (p.history && p.history.some(t => (t.vendorName && t.vendorName.toLowerCase().includes(activeQuery))))
-        )
+      const isClientDirectMatch = Boolean(activeQuery) && (
+        (c.name && c.name.toLowerCase().includes(activeQuery)) ||
+        (c.phone && c.phone.toLowerCase().includes(activeQuery))
       );
 
-      const projectCardsHtml = projects.map((p) => {
+      const isSingleProjectMatch = (proj, q) => {
+        if (!q) return false;
+        const directMatch =
+          (proj.name && proj.name.toLowerCase().includes(q)) ||
+          (proj.projectType && proj.projectType.toLowerCase().includes(q)) ||
+          (proj.code && proj.code.toLowerCase().includes(q)) ||
+          (proj.date && proj.date.toLowerCase().includes(q));
+        if (directMatch) return true;
+        return (proj.history || []).some(t =>
+          (t.vendorName && t.vendorName.toLowerCase().includes(q)) ||
+          (t.details && t.details.toLowerCase().includes(q)) ||
+          (t.date && t.date.toLowerCase().includes(q))
+        );
+      };
+
+      const hasAnyMatchingProject = Boolean(activeQuery) && projects.some(p => isSingleProjectMatch(p, activeQuery));
+
+      const shouldAutoExpand = Boolean(activeQuery) && (isClientDirectMatch || hasAnyMatchingProject);
+
+      // সর্বশেষ (Last) প্রজেক্ট সবার উপরে দেখানোর জন্য ক্রম উল্টানো হলো (P-1, P-2 কোড অপরিবর্তিত রেখে)
+      const displayProjects = [...projects].reverse();
+
+      const projectCardsHtml = displayProjects.map((p) => {
+        const isProjMatched = Boolean(activeQuery) && isSingleProjectMatch(p, activeQuery);
+
+        // সার্চ করলে এবং নির্দিষ্ট প্রজেক্ট ম্যাচ করলে শুধুমাত্র মিলে যাওয়া প্রজেক্ট কার্ডটি দেখাবে (বাকিগুলো গুটানো/লুকানো থাকবে)
+        if (activeQuery && hasAnyMatchingProject && !isProjMatched) {
+          return '';
+        }
         let pPaid = 0, pDisc = 0, pOwnCost = 0, pVendorCost = 0;
         const pHistory = p.history || [];
 
@@ -2568,13 +2594,17 @@
           `;
         }).join('');
 
-        // Thicker border (border-2 border-slate-300) + clear hover feedback on P-1, P-2... project card
+        // Thicker border (border-2 border-slate-300) + clear hover feedback + search highlight on matched project
         const projCardHover = isVendor
           ? 'hover:border-violet-500 hover:bg-violet-50/15 hover:shadow-md'
           : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
 
+        const projCardBorderClass = isProjMatched
+          ? 'border-2 border-rose-500 ring-2 ring-rose-500/30 bg-rose-50/35 shadow-md'
+          : `border-2 border-slate-300 ${projCardHover} bg-white`;
+
         return `
-          <div class="bg-white border-2 border-slate-300 ${projCardHover} transition-all duration-200 rounded-xl p-3 shadow-2xs space-y-2.5">
+          <div class="${projCardBorderClass} transition-all duration-200 rounded-xl p-3 shadow-2xs space-y-2.5">
             <!-- Compact Project Header with Top-Right + Entry Dropdown -->
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
               <div class="flex items-start gap-2 min-w-0">
