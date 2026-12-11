@@ -1306,12 +1306,9 @@
 
     function normalizeEntityPhone(phone) {
       if (phone === null || phone === undefined) return '';
-      // Convert Bengali numerals if any to English digits first
       const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
       let cleaned = String(phone).replace(/[০-৯]/g, d => bnToEn[d] || d);
-      // Remove spaces, dashes, parentheses, dots
       cleaned = cleaned.replace(/[\s\-\(\)\.]/g, '');
-      // Standardize Bangladesh country prefix (+880 or 880 followed by 10 digits -> 0 + 10 digits)
       if (cleaned.startsWith('+880') && cleaned.length >= 14) {
         cleaned = '0' + cleaned.slice(4);
       } else if (cleaned.startsWith('880') && cleaned.length >= 13) {
@@ -1323,7 +1320,6 @@
     function buildStrictMergeKey(entity, forcedCategory) {
       const normName = normalizeEntityName(entity.name);
       const normPhone = normalizeEntityPhone(entity.phone);
-      // Both normalized name AND normalized phone must be non-empty to allow merging
       if (!normName || !normPhone) return null;
       return `${forcedCategory}::${normName}::${normPhone}`;
     }
@@ -1361,12 +1357,21 @@
       }];
     }
 
+    function parseProjectTimestamp(p) {
+      if (p && typeof p.createdAt === 'number' && !isNaN(p.createdAt)) return p.createdAt;
+      const idStr = String((p && p.id) || '');
+      const match = idStr.match(/(\d{10,16})/);
+      return match ? parseInt(match[1], 10) : 0;
+    }
+
     function sortAndReindexProjects(projectsList) {
-      // Preserve chronological order (oldest -> P-1, next -> P-2, P-3...) without altering any amount/date/history
       const sorted = [...projectsList].sort((a, b) => {
         const da = a.date || '9999-12-31';
         const db = b.date || '9999-12-31';
         if (da !== db) return da.localeCompare(db);
+        const ta = parseProjectTimestamp(a);
+        const tb = parseProjectTimestamp(b);
+        if (ta !== tb) return ta - tb;
         return String(a.id || '').localeCompare(String(b.id || ''));
       });
 
@@ -1387,11 +1392,6 @@
       });
     }
 
-    /**
-     * Consolidates duplicate entries within a single category ('client' or 'vendor').
-     * Returns { consolidatedList, mergeOperations } where mergeOperations contains
-     * primary updates and redundant keys to clean up safely in Firebase.
-     */
     function consolidateCategoryRecords(rawRecords, category) {
       const groupedMap = new Map();
       const unmergeableList = [];
@@ -1399,7 +1399,6 @@
       rawRecords.forEach(rec => {
         const key = buildStrictMergeKey(rec, category);
         if (!key) {
-          // Missing name or phone -> never merge, keep untouched
           const projects = sortAndReindexProjects(extractRawProjectsFromRecord(rec, rec.id));
           unmergeableList.push({
             ...rec,
@@ -1428,8 +1427,6 @@
             projects
           });
         } else {
-          // Multiple records match exact normalized name + normalized phone in the SAME category!
-          // Keep the earliest/primary record ID, preserve all projects & histories 100% intact.
           const primary = group[0];
           const redundantRecords = group.slice(1);
 
@@ -1489,9 +1486,7 @@
         let totalMergedCards = 0;
         for (const op of operations) {
           const nodeName = op.category === 'vendor' ? 'vendors' : 'clients';
-          // Step 1: Write the consolidated projects (P-1, P-2...) safely to the primary record first
           await databasePathRef.child(nodeName).child(op.primaryId).update(op.mergedPayload);
-          // Step 2: Only after primary record update succeeds, remove redundant duplicate nodes
           for (const dupId of op.redundantIds) {
             if (dupId && dupId !== op.primaryId) {
               await databasePathRef.child(nodeName).child(dupId).remove();
@@ -2346,7 +2341,6 @@
               const rawClients = [];
               const rawVendors = [];
 
-              // 1. Collect raw clients ONLY from 'clients' node
               clientSnap.forEach(childSnapshot => {
                   const val = childSnapshot.val();
                   rawClients.push({
@@ -2356,7 +2350,6 @@
                   });
               });
 
-              // 2. Collect raw vendors ONLY from 'vendors' node
               vendorSnap.forEach(childSnapshot => {
                   const val = childSnapshot.val();
                   rawVendors.push({
@@ -2366,7 +2359,6 @@
                   });
               });
 
-              // 3. Strictly consolidate within each isolated category (clients with clients, vendors with vendors)
               const clientMergeResult = consolidateCategoryRecords(rawClients, 'client');
               const vendorMergeResult = consolidateCategoryRecords(rawVendors, 'vendor');
 
@@ -2619,12 +2611,36 @@
       `);
     }
 
+    // Updated Yearly Breakdown Table: ব্যালেন্স (৳) কলাম এখন মাসিক নেট ক্যাশ প্রবাহের ক্রমবর্ধমান ব্যালেন্স দেখায়
     function renderYearlyBreakdownTable() {
       const yearVal = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
       const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
       
       let tbodyHtml = '';
       let totalYrInc = 0, totalYrExp = 0, totalYrOwnerIn = 0, totalYrOwnerOut = 0;
+
+      // Include any net cash flow prior to January of selected year so cumulative balance matches monthly view
+      let runningBalance = 0;
+      const yearStartPrefix = `${yearVal}-01`;
+      farmData.forEach(c => {
+        getAllClientTransactions(c).forEach(t => {
+          if (t.date && getDateMonthPrefix(t.date) < yearStartPrefix) {
+            if (t.type === 'income') runningBalance += (t.amount || 0);
+            if (t.type === 'expense') runningBalance -= (t.amount || 0);
+          }
+        });
+      });
+      officeExpenses.forEach(oe => {
+        if (oe.date && getDateMonthPrefix(oe.date) < yearStartPrefix) {
+          runningBalance -= (oe.amount || 0);
+        }
+      });
+      ownerTransactions.forEach(ow => {
+        if (ow.date && getDateMonthPrefix(ow.date) < yearStartPrefix) {
+          if (ow.type === 'injection') runningBalance += (ow.amount || 0);
+          if (ow.type === 'drawing') runningBalance -= (ow.amount || 0);
+        }
+      });
 
       for (let m = 1; m <= 12; m++) {
         const mStr = String(m).padStart(2, '0');
@@ -2652,17 +2668,19 @@
           }
         });
 
-        let mNet = mInc - mExp; 
+        const monthlyCashFlow = (mInc + mOwnerIn) - (mExp + mOwnerOut);
+        runningBalance += monthlyCashFlow;
+
         totalYrInc += mInc; totalYrExp += mExp; totalYrOwnerIn += mOwnerIn; totalYrOwnerOut += mOwnerOut;
 
         tbodyHtml += `
           <tr class="hover:bg-slate-50 transition">
             <td class="p-2 font-bold text-slate-700">${monthNames[m - 1]}</td>
-            <td class="p-2 text-right font-mono text-emerald-600">৳${mInc.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-rose-600">৳${mExp.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-cyan-600">৳${mOwnerIn.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-amber-600">৳${mOwnerOut.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono font-bold ${mNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${mNet.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-emerald-600 hide-sensitive">৳${mInc.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-rose-600 hide-sensitive">৳${mExp.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-cyan-600 hide-sensitive">৳${mOwnerIn.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-amber-600 hide-sensitive">৳${mOwnerOut.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono font-bold ${runningBalance >= 0 ? 'text-slate-900' : 'text-rose-600'} hide-sensitive">৳${runningBalance.toLocaleString('en-IN')}</td>
           </tr>
         `;
       }
@@ -2671,16 +2689,15 @@
       const tfootEl = document.getElementById('yearly-breakdown-foot');
       if (tbodyEl) tbodyEl.innerHTML = tbodyHtml;
       
-      let netYrTotal = totalYrInc - totalYrExp;
       if (tfootEl) {
         tfootEl.innerHTML = `
           <tr>
             <td class="p-2 font-bold">মোট (${yearVal})</td>
-            <td class="p-2 text-right font-mono text-emerald-600">৳${totalYrInc.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-rose-600">৳${totalYrExp.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-cyan-600">৳${totalYrOwnerIn.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono text-amber-600">৳${totalYrOwnerOut.toLocaleString('en-IN')}</td>
-            <td class="p-2 text-right font-mono font-bold ${netYrTotal >= 0 ? 'text-slate-900' : 'text-rose-600'}">৳${netYrTotal.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-emerald-600 hide-sensitive">৳${totalYrInc.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-rose-600 hide-sensitive">৳${totalYrExp.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-cyan-600 hide-sensitive">৳${totalYrOwnerIn.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono text-amber-600 hide-sensitive">৳${totalYrOwnerOut.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono font-bold ${runningBalance >= 0 ? 'text-slate-900' : 'text-rose-600'} hide-sensitive">৳${runningBalance.toLocaleString('en-IN')}</td>
           </tr>
         `;
       }
@@ -2856,8 +2873,15 @@
       const hasAnyMatchingProject = Boolean(activeQuery) && projects.some(p => isSingleProjectMatch(p, activeQuery));
       const shouldAutoExpand = Boolean(activeQuery) && (isClientDirectMatch || hasAnyMatchingProject);
 
-      // Show latest project at top while keeping P-1, P-2, P-3... codes intact
-      const displayProjects = [...projects].reverse();
+      const displayProjects = [...projects].sort((a, b) => {
+        const da = a.date || '0000-00-00';
+        const db = b.date || '0000-00-00';
+        if (da !== db) return db.localeCompare(da);
+        const ta = parseProjectTimestamp(a);
+        const tb = parseProjectTimestamp(b);
+        if (ta !== tb) return tb - ta;
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      });
 
       const projectCardsHtml = displayProjects.map((p) => {
         const isProjMatched = Boolean(activeQuery) && isSingleProjectMatch(p, activeQuery);
@@ -2948,7 +2972,6 @@
 
         return `
           <div class="${projCardBorderClass} transition-all duration-200 rounded-xl p-3 shadow-2xs space-y-2.5">
-            <!-- Compact Project Header with Top-Right + Entry Dropdown -->
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
               <div class="flex items-start gap-2 min-w-0">
                 <span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">${p.code}</span>
@@ -2964,7 +2987,6 @@
                 </div>
               </div>
 
-              <!-- Top-Right Action Controls: + এন্ট্রি ▾, Edit, Print -->
               <div class="flex items-center gap-1 shrink-0 no-print relative">
                 <div class="relative">
                   <button type="button" onclick="toggleEntryDropdown('${dropdownId}', event)" class="text-[11px] bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1 cursor-pointer">
@@ -2993,7 +3015,6 @@
               </div>
             </div>
 
-            <!-- Compact 5-Box Summary Grid -->
             <div class="grid ${!isVendor ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'} gap-1.5 text-center text-[11px]">
               <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">চুক্তি</span>
@@ -3024,7 +3045,6 @@
               `}
             </div>
 
-            <!-- Project Ledger History Table -->
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]">
@@ -3050,7 +3070,6 @@
 
       return `
         <div class="bg-white ${defaultCardBorder} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Clean Client/Vendor Card Header -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3 flex items-center justify-between cursor-pointer transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -3071,9 +3090,7 @@
             </div>
           </div>
 
-          <!-- Client Accordion Expanded Content -->
           <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/70 p-3.5 space-y-3">
-            <!-- Compact Expanded Header + Top-Right + নতুন প্রজেক্ট & ••• Dropdown -->
             <div class="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-slate-200">
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-900 truncate">${c.name} <span class="text-[10px] font-semibold text-slate-400">(${entityRoleLabel})</span></p>
@@ -3097,7 +3114,6 @@
               </div>
             </div>
 
-            <!-- Slim 3-Column Summary Strip -->
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
               <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200">
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${projects.length})</span>
@@ -3113,7 +3129,6 @@
               </div>
             </div>
 
-            <!-- Multiple Project Cards (P-1, P-2, ...) -->
             <div class="space-y-2.5">
               ${projectCardsHtml}
             </div>
@@ -3213,6 +3228,7 @@
       const projects = normalizeClientProjects(client);
       const newProj = {
         id: 'p_' + Date.now(),
+        createdAt: Date.now(),
         name: document.getElementById('pa-proj-name').value.trim(),
         projectType: document.getElementById('pa-proj-type').value.trim(),
         budget: parseFloat(document.getElementById('pa-proj-budget').value) || 0,
@@ -3342,7 +3358,7 @@
             <p class="text-[10px] text-slate-400">${oe.details || ''}</p>
           </td>
           <td class="p-2 text-slate-600 font-mono">${oe.date}</td>
-          <td class="p-2 text-right font-mono font-bold text-rose-600">৳${oe.amount.toLocaleString('en-IN')}</td>
+          <td class="p-2 text-right font-mono font-bold text-rose-600 hide-sensitive">৳${oe.amount.toLocaleString('en-IN')}</td>
         </tr>
       `).join('');
     }
@@ -3374,7 +3390,7 @@
               <p class="text-[10px] text-slate-400">${ow.details || ''}</p>
             </td>
             <td class="p-2 text-slate-600 font-mono">${ow.date}</td>
-            <td class="p-2 text-right font-mono font-bold ${isInj ? 'text-emerald-600' : 'text-rose-600'}">৳${ow.amount.toLocaleString('en-IN')}</td>
+            <td class="p-2 text-right font-mono font-bold ${isInj ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">৳${ow.amount.toLocaleString('en-IN')}</td>
           </tr>
         `;
       }).join('');
@@ -3455,9 +3471,6 @@
       }
     };
 
-    // =========================================================================
-    // NEW CLIENT / VENDOR SUBMISSION WITH STRICT AUTO-MERGE PROTECTION
-    // =========================================================================
     document.getElementById('quick-client-form').addEventListener('submit', (e) => {
         e.preventDefault();
         if(!databasePathRef) { showMessageModal("অনুগ্রহ করে প্রথমে Google দিয়ে লগইন করুন!"); return; }
@@ -3473,7 +3486,6 @@
         const normInputName = normalizeEntityName(rawName);
         const normInputPhone = normalizeEntityPhone(rawPhone);
 
-        // Strictly check ONLY within the SAME category ('client' with 'client', 'vendor' with 'vendor')
         const matchingExisting = (normInputName && normInputPhone)
           ? farmData.find(item =>
               (item.entityType || 'client') === entryType &&
@@ -3483,7 +3495,6 @@
           : null;
 
         if (matchingExisting) {
-          // Exact match found in same category! Append as next project (P-2, P-3...) without touching existing projects
           const existingProjects = normalizeClientProjects(matchingExisting);
           const newSubProject = {
             id: 'p_' + Date.now(),
@@ -3508,7 +3519,6 @@
           return;
         }
     
-        // No exact normalized name + phone match in this category -> Create new card with P-1
         const newItem = {
             entityType: entryType, 
             name: rawName,
