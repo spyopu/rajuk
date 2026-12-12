@@ -2982,29 +2982,87 @@
 
       return scoped;
     }
+    function getFirstTransactionDate(proj) {
+      const txList = Array.isArray(proj && proj.history) ? proj.history : [];
+      const datedTx = txList
+        .filter(t => t && normSearchVal(t.date))
+        .sort((a, b) => {
+          const da = normSearchVal(a.date);
+          const db = normSearchVal(b.date);
+          if (da !== db) return da.localeCompare(db);
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        });
 
-    function renderClientCards() {
-      const container = document.getElementById('client-cards-container');
-      if (!container) return;
-
-      const query = normSearchVal(searchInput ? searchInput.value : '');
-
-      const filteredWithScope = farmData
-        .map(c => ({
-          client: c,
-          scopedProjects: getScopedProjectsForClient(c, query)
-        }))
-        .filter(item => item.scopedProjects.length > 0);
-
-      const totalMatchingProjects = filteredWithScope.reduce(
-        (sum, item) => sum + item.scopedProjects.length,
-        0
-      );
-
-      const countBadge = document.getElementById('searchCountBadge');
-      if (countBadge) {
-        countBadge.innerText = String(totalMatchingProjects);
+      if (datedTx.length > 0) {
+        return datedTx[0].date;
       }
+      return (proj && proj.date) || '';
+    }
+
+    function isProjectSpecificMatch(proj, q) {
+      if (!q) return false;
+      const textFields = [
+        proj.name,
+        proj.projectType,
+        proj.code,
+        proj.budget
+      ];
+      if (textFields.some(f => normSearchVal(f).includes(q))) return true;
+
+      // Evaluate by earliest transaction ("first lenden") date first; fallback to project date if no transactions
+      const effectiveDate = getFirstTransactionDate(proj);
+      if (doesDateMatchQuery(effectiveDate, q)) return true;
+
+      return (proj.history || []).some(t => {
+        const txTextFields = [
+          t.vendorName,
+          t.details,
+          t.amount,
+          t.costCategory === 'vendor' ? 'vendor ভেন্ডর' : (t.costCategory === 'own' ? 'own নিজস্ব' : '')
+        ];
+        return txTextFields.some(f => normSearchVal(f).includes(q));
+      });
+    }
+
+    function doesVendorEntityMatchQuery(c, q) {
+      if (!q || (c.entityType || 'client') !== 'vendor') return false;
+      const vendorKeywords = ['vendor', 'vendors', 'ভেন্ডর', 'ভেন্ডরস'];
+      if (vendorKeywords.some(kw => kw.includes(q) || q.includes(kw))) return true;
+      return (
+        normSearchVal(c.name).includes(q) ||
+        normSearchVal(c.phone).includes(q) ||
+        normSearchVal(c.project).includes(q) ||
+        normSearchVal(c.projectType).includes(q)
+      );
+    }
+
+    function getScopedProjectsForClient(c, query) {
+      const isVendor = ((c.entityType || 'client') === 'vendor');
+      let scoped = normalizeClientProjects(c);
+
+      const isClientNameOrPhoneMatch = Boolean(query) && (
+        normSearchVal(c.name).includes(query) ||
+        normSearchVal(c.phone).includes(query)
+      );
+      const isVendorMatch = Boolean(query) && isVendor && doesVendorEntityMatchQuery(c, query);
+
+      if (query) {
+        const matchingProjs = scoped.filter(p => isProjectSpecificMatch(p, query));
+        if (matchingProjs.length > 0) {
+          scoped = matchingProjs;
+        } else if (!isClientNameOrPhoneMatch && !isVendorMatch) {
+          scoped = [];
+        }
+      }
+
+      if (activeClientFilter === 'due') {
+        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due > 0);
+      } else if (activeClientFilter === 'paid') {
+        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due === 0);
+      }
+
+      return scoped;
+    }
 
       if (filteredWithScope.length === 0) {
         container.innerHTML = `
