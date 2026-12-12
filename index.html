@@ -1781,6 +1781,7 @@
         if (typeof window.handleReportUnlock === 'function') {
             window.handleReportUnlock();
         }
+        renderClientCards();
     });
 
 	const openEyeSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
@@ -2264,6 +2265,10 @@
       } else {
         if (homeFabBtn) homeFabBtn.classList.add('hidden');
       }
+
+      if (tabId === 'journal-view') {
+        renderClientCards();
+      }
     };
 
     window.setClientFilter = function(filterType) {
@@ -2728,8 +2733,71 @@
     }
 
     // =========================================================================
-    // PROJECT TAB: SPECIFIC SEARCH & CLEAN CARD RENDERING (NO PERIOD FILTER)
+    // PROJECT TAB: ENHANCED MONTH, YEAR & KEYWORD SEARCH + LIVE COUNT BADGE
     // =========================================================================
+    const MONTH_KEYWORDS_MAP = {
+      '01': [
+        '01', '1',
+        'jan', 'january', 'januray', 'janury',
+        'জানুয়ারি', 'জানুয়ারি', 'জানুয়ারী', 'জানুয়ারী', 'জান'
+      ],
+      '02': [
+        '02', '2',
+        'feb', 'february', 'febuary', 'februry',
+        'ফেব্রুয়ারি', 'ফেব্রুয়ারি', 'ফেব্রুয়ারী', 'ফেব্রুয়ারী', 'ফেব'
+      ],
+      '03': [
+        '03', '3',
+        'mar', 'march',
+        'মার্চ'
+      ],
+      '04': [
+        '04', '4',
+        'apr', 'april',
+        'এপ্রিল'
+      ],
+      '05': [
+        '05', '5',
+        'may',
+        'মে'
+      ],
+      '06': [
+        '06', '6',
+        'jun', 'june',
+        'জুন'
+      ],
+      '07': [
+        '07', '7',
+        'jul', 'july',
+        'জুলাই'
+      ],
+      '08': [
+        '08', '8',
+        'aug', 'august', 'agust',
+        'আগস্ট', 'অগাস্ট', 'আগষ্ট', 'অগষ্ট', 'আগ'
+      ],
+      '09': [
+        '09', '9',
+        'sep', 'sept', 'september', 'septmber',
+        'সেপ্টেম্বর', 'সেপ্টম্বর', 'সেপ্ট'
+      ],
+      '10': [
+        '10',
+        'oct', 'october', 'octobar',
+        'অক্টোবর', 'অক্টোবর', 'অক্ট'
+      ],
+      '11': [
+        '11',
+        'nov', 'november', 'novmber',
+        'নভেম্বর', 'নভে'
+      ],
+      '12': [
+        '12',
+        'dec', 'december', 'decmber',
+        'ডিসেম্বর', 'ডিসে'
+      ]
+    };
+
     function normSearchVal(val) {
       if (val === null || val === undefined) return '';
       const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
@@ -2738,6 +2806,89 @@
         .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
+    }
+
+    function parseDateComponents(dateStr) {
+      const clean = normSearchVal(dateStr);
+      if (!clean) return null;
+
+      // ISO / YYYY-MM-DD or YYYY/MM/DD
+      let match = clean.match(/^(\d{4})[\/\-](\d{1,2})(?:[\/\-](\d{1,2}))?/);
+      if (match) {
+        const year = match[1];
+        const month = String(parseInt(match[2], 10)).padStart(2, '0');
+        const day = match[3] ? String(parseInt(match[3], 10)).padStart(2, '0') : '';
+        return { year, month, day, raw: clean };
+      }
+
+      // DD-MM-YYYY or DD/MM/YYYY
+      match = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (match) {
+        const day = String(parseInt(match[1], 10)).padStart(2, '0');
+        const month = String(parseInt(match[2], 10)).padStart(2, '0');
+        const year = match[3];
+        return { year, month, day, raw: clean };
+      }
+
+      const fallbackDate = new Date(clean);
+      if (!isNaN(fallbackDate.getTime())) {
+        const year = String(fallbackDate.getFullYear());
+        const month = String(fallbackDate.getMonth() + 1).padStart(2, '0');
+        const day = String(fallbackDate.getDate()).padStart(2, '0');
+        return { year, month, day, raw: clean };
+      }
+
+      return { year: '', month: '', day: '', raw: clean };
+    }
+
+    function doesDateMatchQuery(dateStr, query) {
+      if (!query || !dateStr) return false;
+      const parts = parseDateComponents(dateStr);
+      if (!parts) return false;
+
+      if (parts.raw.includes(query)) return true;
+
+      if (parts.year && query === parts.year) return true;
+      if (parts.year && query.includes(parts.year) && /\d{4}/.test(query)) {
+        const nonYearQuery = query.replace(new RegExp(`\\b${parts.year}\\b`, 'g'), '').trim();
+        if (nonYearQuery && doesMonthOrDayMatch(parts, nonYearQuery)) return true;
+      }
+
+      return doesMonthOrDayMatch(parts, query);
+    }
+
+    function doesMonthOrDayMatch(parts, q) {
+      if (!q || !parts.month) return false;
+      const monthAliases = MONTH_KEYWORDS_MAP[parts.month] || [];
+      const monthNumNoZero = String(parseInt(parts.month, 10));
+
+      if (q === parts.month || q === monthNumNoZero) return true;
+
+      for (const alias of monthAliases) {
+        const normAlias = normSearchVal(alias);
+        if (!normAlias) continue;
+        if (q === normAlias) return true;
+        if (normAlias.length >= 3 && (normAlias.startsWith(q) || q.startsWith(normAlias))) return true;
+        if (parts.year) {
+          if (q === `${normAlias} ${parts.year}` || q === `${parts.year} ${normAlias}` || q === `${normAlias}-${parts.year}` || q === `${parts.year}-${normAlias}`) {
+            return true;
+          }
+        }
+      }
+
+      if (parts.day) {
+        const dayNoZero = String(parseInt(parts.day, 10));
+        if (
+          q === `${parts.year}-${parts.month}-${parts.day}` ||
+          q === `${parts.day}-${parts.month}-${parts.year}` ||
+          q === `${parts.day}/${parts.month}/${parts.year}` ||
+          q === `${dayNoZero}/${monthNumNoZero}/${parts.year}`
+        ) {
+          return true;
+        }
+      }
+
+      return false;
     }
 
     function computeSingleProjectMetrics(proj, isVendor) {
@@ -2771,23 +2922,24 @@
 
     function isProjectSpecificMatch(proj, q) {
       if (!q) return false;
-      const fields = [
+      const textFields = [
         proj.name,
         proj.projectType,
         proj.code,
-        proj.date,
         proj.budget
       ];
-      if (fields.some(f => normSearchVal(f).includes(q))) return true;
+      if (textFields.some(f => normSearchVal(f).includes(q))) return true;
+      if (doesDateMatchQuery(proj.date, q)) return true;
+
       return (proj.history || []).some(t => {
-        const txFields = [
+        const txTextFields = [
           t.vendorName,
           t.details,
-          t.date,
           t.amount,
           t.costCategory === 'vendor' ? 'vendor' : (t.costCategory === 'own' ? 'own' : '')
         ];
-        return txFields.some(f => normSearchVal(f).includes(q));
+        if (txTextFields.some(f => normSearchVal(f).includes(q))) return true;
+        return doesDateMatchQuery(t.date, q);
       });
     }
 
@@ -2795,18 +2947,17 @@
       const isVendor = (c.entityType === 'vendor');
       let scoped = normalizeClientProjects(c);
 
-      const isClientMatch = Boolean(query) && (
+      const isClientNameOrPhoneMatch = Boolean(query) && (
         normSearchVal(c.name).includes(query) ||
-        normSearchVal(c.phone).includes(query) ||
-        normSearchVal(isVendor ? 'vendor' : 'client').includes(query)
+        normSearchVal(c.phone).includes(query)
       );
 
       if (query) {
         const matchingProjs = scoped.filter(p => isProjectSpecificMatch(p, query));
-        if (!isClientMatch) {
+        if (matchingProjs.length > 0) {
           scoped = matchingProjs;
-        } else if (matchingProjs.length > 0 && !normSearchVal(c.name).includes(query) && !normSearchVal(c.phone).includes(query)) {
-          scoped = matchingProjs;
+        } else if (!isClientNameOrPhoneMatch) {
+          scoped = [];
         }
       }
 
@@ -2834,7 +2985,7 @@
 
       const countBadge = document.getElementById('searchCountBadge');
       if (countBadge) {
-        countBadge.innerText = filteredWithScope.length;
+        countBadge.innerText = String(filteredWithScope.length);
       }
 
       if (filteredWithScope.length === 0) {
