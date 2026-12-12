@@ -720,6 +720,35 @@
         </div>
       </div>
 
+      <!-- MONTH / YEAR PERIOD FILTER BAR (Default: Current Month) -->
+      <div id="journal-period-filter-bar" class="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2.5 no-print">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" onclick="setJournalPeriodMode('month')" id="j-mode-month" class="px-3 py-1 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white shadow-2xs flex items-center gap-1 cursor-pointer">
+            <span>📅</span> <span>মাসিক</span>
+          </button>
+          <button type="button" onclick="setJournalPeriodMode('year')" id="j-mode-year" class="px-3 py-1 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
+            <span>📆</span> <span>বার্ষিক</span>
+          </button>
+          <button type="button" onclick="setJournalPeriodMode('all')" id="j-mode-all" class="px-3 py-1 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
+            <span>🗂️</span> <span>সব</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="j-month-picker-wrap" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
+            <span class="text-[11px] font-bold text-slate-500">মাস:</span>
+            <input type="month" id="journal-month-filter" class="bg-transparent text-rose-600 font-bold font-mono text-xs outline-none cursor-pointer">
+          </div>
+          <div id="j-year-picker-wrap" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl hidden">
+            <span class="text-[11px] font-bold text-slate-500">সাল:</span>
+            <select id="journal-year-filter" class="bg-transparent text-rose-600 font-bold font-mono text-xs outline-none cursor-pointer"></select>
+          </div>
+          <button type="button" onclick="resetJournalPeriodToCurrentMonth()" class="text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-xl transition cursor-pointer">
+            বর্তমান মাস
+          </button>
+        </div>
+      </div>
+
       <!-- Accordion Client List Container (Multi-Project P-1, P-2+, Own Cost & Vendor Cost) -->
       <div id="client-cards-container" class="space-y-3">
         <!-- Rendered dynamically -->
@@ -1206,6 +1235,7 @@
     let databasePathRef = null;
     let activeClientFilter = 'all';
     let analyticsViewMode = 'monthly';
+    let journalPeriodMode = 'month';
     let isReportUnlocked = false;
     let globalCalculatedNetBalance = 0;
     let globalCalculatedIncome = 0;
@@ -1229,6 +1259,8 @@
     const searchInput = document.getElementById('search-input');
     const monthFilter = document.getElementById('month-filter');
     const yearFilter = document.getElementById('year-filter');
+    const journalMonthFilter = document.getElementById('journal-month-filter');
+    const journalYearFilter = document.getElementById('journal-year-filter');
 
     // =========================================================================
     // CUSTOM SAFE DIALOG & TOAST HELPERS (NO NATIVE alert / confirm)
@@ -1293,12 +1325,7 @@
 
     // =========================================================================
     // STRICT NORMALIZATION & 100% SAFE MERGE ENGINE
-    // Rule 1: Exact normalized name (trimmed, collapsed spaces, lowercased)
-    //         AND exact normalized phone (+880 / 880 -> 0, stripped spaces/dashes)
-    // Rule 2: Strict Category Isolation (clients ONLY with clients, vendors ONLY with vendors)
-    // Rule 3: Unchanged budget, history (income, expense, discount), projectType & date -> P-1, P-2, P-3...
     // =========================================================================
-    // ২. নাম, ফোন ও ক্যাটেগরি ভিত্তিক নিরাপদ অটো-মার্জ ইঞ্জিন
     function normalizeEntityName(name) {
       if (name === null || name === undefined) return '';
       return String(name).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1528,23 +1555,74 @@
       monthFilter.addEventListener('change', () => uiUpdatePipeline());
     }
 
+    if (journalMonthFilter) {
+      journalMonthFilter.value = currentMonthVal;
+      journalMonthFilter.addEventListener('change', () => {
+        if (monthFilter && journalMonthFilter.value) {
+          monthFilter.value = journalMonthFilter.value;
+        }
+        renderClientCards();
+      });
+    }
+
     function populateYearDropdowns() {
-      const yearFilterEl = document.getElementById('year-filter');
-      if (!yearFilterEl) return;
-      yearFilterEl.innerHTML = '';
-      for (let y = 2021; y <= 2030; y++) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.innerText = y;
-        if (y === currentYearNum) opt.selected = true;
-        yearFilterEl.appendChild(opt);
-      }
+      const targets = [document.getElementById('year-filter'), document.getElementById('journal-year-filter')];
+      targets.forEach(el => {
+        if (!el) return;
+        el.innerHTML = '';
+        for (let y = 2021; y <= 2030; y++) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.innerText = y;
+          if (y === currentYearNum) opt.selected = true;
+          el.appendChild(opt);
+        }
+      });
     }
     populateYearDropdowns();
+
+    if (journalYearFilter) {
+      journalYearFilter.addEventListener('change', () => {
+        if (yearFilter) yearFilter.value = journalYearFilter.value;
+        renderClientCards();
+      });
+    }
+
+    window.setJournalPeriodMode = function(mode) {
+      journalPeriodMode = mode;
+      const btnM = document.getElementById('j-mode-month');
+      const btnY = document.getElementById('j-mode-year');
+      const btnA = document.getElementById('j-mode-all');
+      const mWrap = document.getElementById('j-month-picker-wrap');
+      const yWrap = document.getElementById('j-year-picker-wrap');
+
+      const inactiveCls = "px-3 py-1 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1 cursor-pointer";
+      const activeCls = "px-3 py-1 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white shadow-2xs flex items-center gap-1 cursor-pointer";
+
+      if (btnM) btnM.className = mode === 'month' ? activeCls : inactiveCls;
+      if (btnY) btnY.className = mode === 'year' ? activeCls : inactiveCls;
+      if (btnA) btnA.className = mode === 'all' ? activeCls : inactiveCls;
+
+      if (mWrap) mWrap.classList.toggle('hidden', mode !== 'month');
+      if (yWrap) yWrap.classList.toggle('hidden', mode !== 'year');
+
+      renderClientCards();
+    };
+
+    window.resetJournalPeriodToCurrentMonth = function() {
+      const freshNow = new Date();
+      const freshMonth = `${freshNow.getFullYear()}-${String(freshNow.getMonth() + 1).padStart(2, '0')}`;
+      if (journalMonthFilter) journalMonthFilter.value = freshMonth;
+      if (journalYearFilter) journalYearFilter.value = String(freshNow.getFullYear());
+      if (monthFilter) monthFilter.value = freshMonth;
+      if (yearFilter) yearFilter.value = String(freshNow.getFullYear());
+      window.setJournalPeriodMode('month');
+    };
 
     window.syncYearFilter = function(val) {
       const yearFilterEl = document.getElementById('year-filter');
       if(yearFilterEl) yearFilterEl.value = val;
+      if(journalYearFilter) journalYearFilter.value = val;
       uiUpdatePipeline();
     };
 
@@ -1557,7 +1635,6 @@
     // ==========================================
     // NORMALIZE CLIENT MULTI-PROJECT STRUCTURE
     // ==========================================
-    // ৩. ক্লায়েন্ট/ভেন্ডরের মাল্টি-প্রজেক্ট (P-1, P-2...) ডেটা নরমালাইজেশন ও লেনদেন হেল্পার
     function normalizeClientProjects(client) {
       if (client.projects && Array.isArray(client.projects) && client.projects.length > 0) {
         return client.projects.map((p, idx) => ({
@@ -1625,7 +1702,6 @@
       }
     }
 
-    // ৪. রিপোর্ট ভিউ মোড (মাসিক / বার্ষিক) ও PIN লক/আনলক কন্ট্রোল
     window.setAnalyticsViewMode = function(mode) {
 	  analyticsViewMode = mode;
 	  const btnMonthly = document.getElementById('mode-btn-monthly');
@@ -1759,7 +1835,6 @@
       });
     }
 
-    // ৫. ড্যাশবোর্ড আনলক, প্রাইভেসি হাইড/শো ও প্রিন্ট / ইনভয়েস / সামারি জেনারেটর
     window.handleReportUnlock = function() {
       isReportUnlocked = true;
       const contentBody = document.getElementById('report-content-body');
@@ -2166,7 +2241,6 @@
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
     };
 
-    // ৬. ট্যাব সুইচ, ক্লায়েন্ট ফিল্টার (All/Due/Paid) ও Firebase Auth / Realtime Sync
     window.toggleHeaderBalance = function() {
       const btnText = document.getElementById('header-balance-text');
       if (!btnText) return;
@@ -2400,7 +2474,6 @@
       });
     }
 
-    // ৭. ড্যাশবোর্ড ও মোট বকেয়া (Total Due) হিসাব এবং মাসিক/বার্ষিক টেবিল রেন্ডারিং
     function uiUpdatePipeline() {
       calculateGlobalMetrics();
       if (analyticsViewMode === 'yearly') {
@@ -2452,9 +2525,6 @@
         const clientBudget = getClientTotalBudget(c);
         budget += clientBudget;
 
-        let clientIncomeSum = 0;
-        let clientDiscountSum = 0;
-
         allTx.forEach(t => {
           if (isPastPeriod(t.date)) {
             if (t.type === 'income') pastCollection += (t.amount || 0);
@@ -2470,10 +2540,6 @@
               const labelPrefix = t.vendorName ? `[${t.vendorName}] ` : (t.costCategory === 'own' ? '[নিজস্ব] ' : '');
               filteredProjectCostList.push({ ...t, clientName: c.name, projectName: `${t.projectCode}: ${t.projectName}`, details: `${labelPrefix}${t.details || ''}` });
             }
-          }
-          if (t.type === 'income') {
-            clientIncomeSum += (t.amount || 0);
-            clientDiscountSum += (t.discount || 0);
           }
         });
 
@@ -2611,7 +2677,6 @@
       `);
     }
 
-    // Updated Yearly Breakdown Table: ব্যালেন্স (৳) কলাম এখন মাসিক নেট ক্যাশ প্রবাহের ক্রমবর্ধমান ব্যালেন্স দেখায়
     function renderYearlyBreakdownTable() {
       const yearVal = yearFilter && yearFilter.value ? yearFilter.value : String(new Date().getFullYear());
       const monthNames = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
@@ -2619,7 +2684,6 @@
       let tbodyHtml = '';
       let totalYrInc = 0, totalYrExp = 0, totalYrOwnerIn = 0, totalYrOwnerOut = 0;
 
-      // Include any net cash flow prior to January of selected year so cumulative balance matches monthly view
       let runningBalance = 0;
       const yearStartPrefix = `${yearVal}-01`;
       farmData.forEach(c => {
@@ -2704,78 +2768,153 @@
     }
 
     // =========================================================================
-    // PROJECT TAB: MULTI-PROJECT CLIENT ACCORDION, OWN COST & VENDOR COST
+    // PROJECT TAB: MONTH/YEAR FILTER, SPECIFIC SEARCH & CLEAN CARD RENDERING
     // =========================================================================
-    // ৮. প্রজেক্ট ট্যাব: ক্লায়েন্ট/ভেন্ডর অ্যাকর্ডিয়ন কার্ড, P-1/P-2... প্রজেক্ট ও লেনদেন টেবিল রেন্ডার
+    function normSearchVal(val) {
+      if (val === null || val === undefined) return '';
+      const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      return String(val)
+        .replace(/[০-৯]/g, d => bnToEn[d] || d)
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function matchesJournalPeriod(dateStr) {
+      if (journalPeriodMode === 'all') return true;
+      if (!dateStr) return false;
+      if (journalPeriodMode === 'month') {
+        const selMonth = (journalMonthFilter && journalMonthFilter.value)
+          ? journalMonthFilter.value
+          : (monthFilter && monthFilter.value ? monthFilter.value : currentMonthVal);
+        return getDateMonthPrefix(dateStr) === selMonth;
+      }
+      if (journalPeriodMode === 'year') {
+        const selYear = (journalYearFilter && journalYearFilter.value)
+          ? journalYearFilter.value
+          : (yearFilter && yearFilter.value ? yearFilter.value : String(currentYearNum));
+        return String(dateStr).substring(0, 4) === String(selYear);
+      }
+      return true;
+    }
+
+    function projectHasActivityInPeriod(proj) {
+      if (journalPeriodMode === 'all') return true;
+      if (proj.date && matchesJournalPeriod(proj.date)) return true;
+      return (proj.history || []).some(t => t.date && matchesJournalPeriod(t.date));
+    }
+
+    function computeSingleProjectMetrics(proj, isVendor) {
+      let paid = 0, disc = 0, ownCost = 0, vendorCost = 0;
+      (proj.history || []).forEach(t => {
+        const amt = parseFloat(t.amount) || 0;
+        const dsc = parseFloat(t.discount) || 0;
+        if (isVendor) {
+          if (t.type === 'expense') {
+            paid += amt;
+            disc += dsc;
+          }
+        } else {
+          if (t.type === 'income') {
+            paid += amt;
+            disc += dsc;
+          } else if (t.type === 'expense') {
+            if (t.costCategory === 'vendor' || t.vendorName) {
+              vendorCost += amt;
+            } else {
+              ownCost += amt;
+            }
+          }
+        }
+      });
+      const budget = parseFloat(proj.budget) || 0;
+      const due = Math.max(0, budget - (paid + disc));
+      const netProfit = paid - (ownCost + vendorCost);
+      return { budget, paid, disc, due, ownCost, vendorCost, netProfit };
+    }
+
+    function isProjectSpecificMatch(proj, q) {
+      if (!q) return false;
+      const fields = [
+        proj.name,
+        proj.projectType,
+        proj.code,
+        proj.date,
+        proj.budget
+      ];
+      if (fields.some(f => normSearchVal(f).includes(q))) return true;
+      return (proj.history || []).some(t => {
+        const txFields = [
+          t.vendorName,
+          t.details,
+          t.date,
+          t.amount,
+          t.costCategory === 'vendor' ? 'vendor' : (t.costCategory === 'own' ? 'own' : '')
+        ];
+        return txFields.some(f => normSearchVal(f).includes(q));
+      });
+    }
+
+    function getScopedProjectsForClient(c, query) {
+      const isVendor = (c.entityType === 'vendor');
+      const allProjects = normalizeClientProjects(c);
+      let scoped = allProjects.filter(p => projectHasActivityInPeriod(p));
+
+      const isClientMatch = Boolean(query) && (
+        normSearchVal(c.name).includes(query) ||
+        normSearchVal(c.phone).includes(query) ||
+        normSearchVal(isVendor ? 'vendor' : 'client').includes(query)
+      );
+
+      if (query) {
+        const matchingProjs = scoped.filter(p => isProjectSpecificMatch(p, query));
+        if (!isClientMatch) {
+          scoped = matchingProjs;
+        } else if (matchingProjs.length > 0 && !normSearchVal(c.name).includes(query) && !normSearchVal(c.phone).includes(query)) {
+          scoped = matchingProjs;
+        }
+      }
+
+      if (activeClientFilter === 'due') {
+        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due > 0);
+      } else if (activeClientFilter === 'paid') {
+        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due === 0);
+      }
+
+      return scoped;
+    }
+
     function renderClientCards() {
       const container = document.getElementById('client-cards-container');
       if (!container) return;
 
-      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const query = normSearchVal(searchInput ? searchInput.value : '');
 
-      let filtered = farmData.filter(c => {
-        if (!query) return true;
-        const projects = normalizeClientProjects(c);
-        const matchClient = (c.name && c.name.toLowerCase().includes(query)) ||
-                            (c.phone && c.phone.toLowerCase().includes(query));
-
-        const matchProj = projects.some(p =>
-          (p.name && p.name.toLowerCase().includes(query)) ||
-          (p.projectType && p.projectType.toLowerCase().includes(query)) ||
-          (p.code && p.code.toLowerCase().includes(query)) ||
-          (p.history && p.history.some(t =>
-            (t.vendorName && t.vendorName.toLowerCase().includes(query)) ||
-            (t.details && t.details.toLowerCase().includes(query)) ||
-            (t.date && t.date.toLowerCase().includes(query))
-          ))
-        );
-
-        return matchClient || matchProj;
-      });
-
-      filtered = filtered.filter(c => {
-        const isVendor = (c.entityType === 'vendor');
-        const projects = normalizeClientProjects(c);
-        let totalBudget = 0, totalPaid = 0, totalDisc = 0;
-
-        projects.forEach(p => {
-          totalBudget += (p.budget || 0);
-          (p.history || []).forEach(t => {
-            if (isVendor) {
-              if (t.type === 'expense') {
-                totalPaid += (t.amount || 0);
-                totalDisc += (t.discount || 0);
-              }
-            } else {
-              if (t.type === 'income') {
-                totalPaid += (t.amount || 0);
-                totalDisc += (t.discount || 0);
-              }
-            }
-          });
-        });
-
-        let due = Math.max(0, totalBudget - (totalPaid + totalDisc));
-        if (activeClientFilter === 'due') return due > 0;
-        if (activeClientFilter === 'paid') return due === 0;
-        return true;
-      });
+      const filteredWithScope = farmData
+        .map(c => ({
+          client: c,
+          scopedProjects: getScopedProjectsForClient(c, query)
+        }))
+        .filter(item => item.scopedProjects.length > 0);
 
       const countBadge = document.getElementById('searchCountBadge');
       if (countBadge) {
-        countBadge.innerText = filtered.length;
+        countBadge.innerText = filteredWithScope.length;
       }
 
-      if (filtered.length === 0) {
+      if (filteredWithScope.length === 0) {
         container.innerHTML = `
-          <div class="bg-white p-8 rounded-2xl border-2 border-slate-200 text-center space-y-2">
-            <p class="text-slate-400 text-sm">কোনো ক্লায়েন্ট বা প্রজেক্ট পাওয়া যায়নি</p>
+          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-1.5">
+            <p class="text-slate-500 font-semibold text-sm">কোনো ক্লায়েন্ট বা প্রজেক্ট পাওয়া যায়নি</p>
+            <p class="text-slate-400 text-xs">অন্য মাস, বছর বা কিওয়ার্ড দিয়ে খুঁজে দেখুন</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(c => generateSingleCardHTML(c, query)).join('');
+      container.innerHTML = filteredWithScope
+        .map(item => generateSingleCardHTML(item.client, item.scopedProjects, query))
+        .join('');
       applyPrivacyToElements();
     }
 
@@ -2803,32 +2942,22 @@
       });
     });
 
-    function generateSingleCardHTML(c, activeQuery = '') {
+    function generateSingleCardHTML(c, scopedProjects, activeQuery = '') {
       const isVendor = (c.entityType === 'vendor');
-      const projects = normalizeClientProjects(c);
+      const activeProjects = Array.isArray(scopedProjects) ? scopedProjects : normalizeClientProjects(c);
 
       let clientTotalBudget = 0;
       let clientTotalPaid = 0;
       let clientTotalDisc = 0;
+      let clientDue = 0;
 
-      projects.forEach(p => {
-        clientTotalBudget += (p.budget || 0);
-        (p.history || []).forEach(t => {
-          if (isVendor) {
-            if (t.type === 'expense') {
-              clientTotalPaid += (t.amount || 0);
-              clientTotalDisc += (t.discount || 0);
-            }
-          } else {
-            if (t.type === 'income') {
-              clientTotalPaid += (t.amount || 0);
-              clientTotalDisc += (t.discount || 0);
-            }
-          }
-        });
+      activeProjects.forEach(p => {
+        const m = computeSingleProjectMetrics(p, isVendor);
+        clientTotalBudget += m.budget;
+        clientTotalPaid += m.paid;
+        clientTotalDisc += m.disc;
+        clientDue += m.due;
       });
-
-      let clientDue = Math.max(0, clientTotalBudget - (clientTotalPaid + clientTotalDisc));
 
       let dotColor = '#10b981';
       let textColor = '#059669';
@@ -2840,40 +2969,27 @@
         textColor = '#d97706';
       }
 
-      let statusBadge = `
-        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: ${textColor}; font-weight: 600;">
-          ${clientDue > 0 ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>` : ''} 
-          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor};"></span>
+      const statusBadge = `
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: ${textColor};">
+          ${clientDue > 0
+            ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>`
+            : `<span class="text-[11px] font-semibold">Paid</span>`}
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
         </span>`;
 
       const defaultCardBorder = isVendor
-        ? 'border border-purple-300 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-sm'
-        : 'border border-rose-300 hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-sm';
+        ? 'border border-purple-200 hover:border-purple-400'
+        : 'border border-rose-200 hover:border-rose-400';
 
-      const isClientDirectMatch = Boolean(activeQuery) && (
-        (c.name && c.name.toLowerCase().includes(activeQuery)) ||
-        (c.phone && c.phone.toLowerCase().includes(activeQuery))
+      const isClientNameOrPhoneMatch = Boolean(activeQuery) && (
+        normSearchVal(c.name).includes(activeQuery) ||
+        normSearchVal(c.phone).includes(activeQuery)
       );
 
-      const isSingleProjectMatch = (proj, q) => {
-        if (!q) return false;
-        const directMatch =
-          (proj.name && proj.name.toLowerCase().includes(q)) ||
-          (proj.projectType && proj.projectType.toLowerCase().includes(q)) ||
-          (proj.code && proj.code.toLowerCase().includes(q)) ||
-          (proj.date && proj.date.toLowerCase().includes(q));
-        if (directMatch) return true;
-        return (proj.history || []).some(t =>
-          (t.vendorName && t.vendorName.toLowerCase().includes(q)) ||
-          (t.details && t.details.toLowerCase().includes(q)) ||
-          (t.date && t.date.toLowerCase().includes(q))
-        );
-      };
+      const hasSpecificProjectMatch = Boolean(activeQuery) && activeProjects.some(p => isProjectSpecificMatch(p, activeQuery));
+      const shouldAutoExpand = Boolean(activeQuery) && (isClientNameOrPhoneMatch || hasSpecificProjectMatch);
 
-      const hasAnyMatchingProject = Boolean(activeQuery) && projects.some(p => isSingleProjectMatch(p, activeQuery));
-      const shouldAutoExpand = Boolean(activeQuery) && (isClientDirectMatch || hasAnyMatchingProject);
-
-      const displayProjects = [...projects].sort((a, b) => {
+      const displayProjects = [...activeProjects].sort((a, b) => {
         const da = a.date || '0000-00-00';
         const db = b.date || '0000-00-00';
         if (da !== db) return db.localeCompare(da);
@@ -2884,36 +3000,9 @@
       });
 
       const projectCardsHtml = displayProjects.map((p) => {
-        const isProjMatched = Boolean(activeQuery) && isSingleProjectMatch(p, activeQuery);
-
-        if (activeQuery && hasAnyMatchingProject && !isProjMatched) {
-          return '';
-        }
-        let pPaid = 0, pDisc = 0, pOwnCost = 0, pVendorCost = 0;
+        const isProjMatched = Boolean(activeQuery) && isProjectSpecificMatch(p, activeQuery);
+        const m = computeSingleProjectMetrics(p, isVendor);
         const pHistory = p.history || [];
-
-        pHistory.forEach(t => {
-          if (isVendor) {
-            if (t.type === 'expense') {
-              pPaid += (t.amount || 0);
-              pDisc += (t.discount || 0);
-            }
-          } else {
-            if (t.type === 'income') {
-              pPaid += (t.amount || 0);
-              pDisc += (t.discount || 0);
-            } else if (t.type === 'expense') {
-              if (t.costCategory === 'vendor' || t.vendorName) {
-                pVendorCost += (t.amount || 0);
-              } else {
-                pOwnCost += (t.amount || 0);
-              }
-            }
-          }
-        });
-
-        const pDue = Math.max(0, (p.budget || 0) - (pPaid + pDisc));
-        const pNetProfit = pPaid - (pOwnCost + pVendorCost);
         const dropdownId = `entry-dropdown-${c.id}-${p.id}`;
 
         const txRowsHtml = pHistory.map((t, idx) => {
@@ -2942,17 +3031,17 @@
           }
 
           return `
-            <tr class="hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
-              <td class="p-2 text-slate-400 font-mono">${idx + 1}</td>
-              <td class="p-2">
+            <tr class="hover:bg-slate-50/80 transition border-b border-slate-100 last:border-0">
+              <td class="py-2 px-2.5 text-slate-400 font-mono text-[11px]">${idx + 1}</td>
+              <td class="py-2 px-2.5">
                 <div class="inline-flex flex-wrap items-center gap-1.5 align-middle">
                   <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass} shrink-0">${badgeText}</span>
                   <span class="font-medium text-slate-800">${descDisplay}</span>
                 </div>
               </td>
-              <td class="p-2 text-slate-500 font-mono text-[10px]">${t.date || ''}</td>
-              <td class="p-2 text-right font-mono font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">৳${(t.amount || 0).toLocaleString('en-IN')}</td>
-              <td class="p-2 text-right no-print">
+              <td class="py-2 px-2.5 text-slate-500 font-mono text-[10px]">${t.date || ''}</td>
+              <td class="py-2 px-2.5 text-right font-mono font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">৳${(t.amount || 0).toLocaleString('en-IN')}</td>
+              <td class="py-2 px-2.5 text-right no-print">
                 <div class="flex items-center justify-end gap-1">
                   ${t.type === 'income' ? `<button onclick="printClientInvoice('${c.id}', '${p.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-slate-500 rounded transition" title="রিসিট প্রিন্ট">🖨️</button>` : ''}
                   <button onclick="openEditProjectTxModal('${c.id}', '${p.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-blue-600 rounded transition" title="এডিট">✏️</button>
@@ -2962,32 +3051,33 @@
           `;
         }).join('');
 
-        const projCardHover = isVendor
-          ? 'hover:border-violet-500 hover:bg-violet-50/15 hover:shadow-md'
-          : 'hover:border-rose-500 hover:bg-rose-50/15 hover:shadow-md';
-
         const projCardBorderClass = isProjMatched
-          ? 'border-2 border-rose-500 ring-2 ring-rose-500/30 bg-rose-50/35 shadow-md'
-          : `border-2 border-slate-300 ${projCardHover} bg-white`;
+          ? 'border border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+          : 'border border-slate-200/90 hover:border-slate-300 bg-white';
+
+        const projDueBadge = m.due > 0
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono hide-sensitive">বকেয়া: ৳${m.due.toLocaleString('en-IN')}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>`;
 
         return `
-          <div class="${projCardBorderClass} transition-all duration-200 rounded-xl p-3 shadow-2xs space-y-2.5">
-            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
-              <div class="flex items-start gap-2 min-w-0">
-                <span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">${p.code}</span>
+          <div class="${projCardBorderClass} transition-all duration-200 rounded-xl p-3.5 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">${p.code}</span>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${p.name}</h5>
-                    ${p.projectType ? `<span class="px-1.5 py-0.5 text-[9px] text-rose-600 bg-rose-50 border border-rose-200 rounded">${p.projectType}</span>` : ''}
+                    ${p.projectType ? `<span class="px-1.5 py-0.5 text-[9px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded">${p.projectType}</span>` : ''}
+                    ${projDueBadge}
                   </div>
-                  <div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 font-mono">
-                    <span>${p.date || ''}</span>
-                    ${!isVendor ? `<span class="font-semibold ${pNetProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">• নিট: ৳${pNetProfit.toLocaleString('en-IN')}</span>` : ''}
+                  <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400 font-mono">
+                    <span>📅 ${p.date || ''}</span>
+                    ${!isVendor ? `<span class="font-semibold ${m.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">• নিট: ৳${m.netProfit.toLocaleString('en-IN')}</span>` : ''}
                   </div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0 no-print relative">
+              <div class="flex items-center gap-1.5 shrink-0 no-print relative">
                 <div class="relative">
                   <button type="button" onclick="toggleEntryDropdown('${dropdownId}', event)" class="text-[11px] bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1 cursor-pointer">
                     <span>+ এন্ট্রি</span>
@@ -3015,45 +3105,45 @@
               </div>
             </div>
 
-            <div class="grid ${!isVendor ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'} gap-1.5 text-center text-[11px]">
-              <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
+            <div class="grid ${!isVendor ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'} gap-2 text-center text-[11px]">
+              <div class="bg-slate-50/80 px-2 py-1.5 rounded-lg border border-slate-200/70">
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">চুক্তি</span>
-                <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${(p.budget || 0).toLocaleString('en-IN')}</span>
+                <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${m.budget.toLocaleString('en-IN')}</span>
               </div>
               <div class="bg-emerald-50/50 px-2 py-1.5 rounded-lg border border-emerald-200/70">
                 <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'পরিশোধ' : 'জমা'}</span>
-                <span class="font-bold text-emerald-600 font-mono hide-sensitive">৳${pPaid.toLocaleString('en-IN')}</span>
+                <span class="font-bold text-emerald-600 font-mono hide-sensitive">৳${m.paid.toLocaleString('en-IN')}</span>
               </div>
               <div class="bg-amber-50/50 px-2 py-1.5 rounded-lg border border-amber-200/70">
                 <span class="text-[9px] text-amber-600 font-bold uppercase block">বকেয়া</span>
-                <span class="font-bold text-amber-600 font-mono hide-sensitive">৳${pDue.toLocaleString('en-IN')}</span>
+                <span class="font-bold text-amber-600 font-mono hide-sensitive">৳${m.due.toLocaleString('en-IN')}</span>
               </div>
               ${!isVendor ? `
               <div class="bg-orange-50/50 px-2 py-1.5 rounded-lg border border-orange-200/70">
                 <span class="text-[9px] text-orange-600 font-bold uppercase block">নিজস্ব খরচ</span>
-                <span class="font-bold text-orange-600 font-mono hide-sensitive">৳${pOwnCost.toLocaleString('en-IN')}</span>
+                <span class="font-bold text-orange-600 font-mono hide-sensitive">৳${m.ownCost.toLocaleString('en-IN')}</span>
               </div>
               <div class="bg-violet-50/50 px-2 py-1.5 rounded-lg border border-violet-200/70 col-span-2 sm:col-span-1">
                 <span class="text-[9px] text-violet-600 font-bold uppercase block">ভেন্ডর খরচ</span>
-                <span class="font-bold text-violet-600 font-mono hide-sensitive">৳${pVendorCost.toLocaleString('en-IN')}</span>
+                <span class="font-bold text-violet-600 font-mono hide-sensitive">৳${m.vendorCost.toLocaleString('en-IN')}</span>
               </div>
               ` : `
-              <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
+              <div class="bg-slate-50/80 px-2 py-1.5 rounded-lg border border-slate-200/70">
                 <span class="text-[9px] text-slate-500 font-bold uppercase block">ডিসকাউন্ট</span>
-                <span class="font-bold text-slate-700 font-mono hide-sensitive">৳${pDisc.toLocaleString('en-IN')}</span>
+                <span class="font-bold text-slate-700 font-mono hide-sensitive">৳${m.disc.toLocaleString('en-IN')}</span>
               </div>
               `}
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]">
+                <thead class="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-bold uppercase text-[9px]">
                   <tr>
-                    <th class="p-2 w-8">#</th>
-                    <th class="p-2">বিবরণ ও ধরন</th>
-                    <th class="p-2">তারিখ</th>
-                    <th class="p-2 text-right">পরিমাণ</th>
-                    <th class="p-2 text-right no-print">অ্যাকশন</th>
+                    <th class="py-2 px-2.5 w-8">#</th>
+                    <th class="py-2 px-2.5">বিবরণ ও ধরন</th>
+                    <th class="py-2 px-2.5">তারিখ</th>
+                    <th class="py-2 px-2.5 text-right">পরিমাণ</th>
+                    <th class="py-2 px-2.5 text-right no-print">অ্যাকশন</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-[11px]">
@@ -3067,10 +3157,12 @@
 
       const entityRoleLabel = isVendor ? 'Vendor' : 'Client';
       const clientMoreId = `client-more-${c.id}`;
+      const outerCardHighlight = shouldAutoExpand ? 'ring-2 ring-rose-500/30 border-rose-400' : defaultCardBorder;
 
       return `
-        <div class="bg-white ${defaultCardBorder} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3 flex items-center justify-between cursor-pointer transition select-none">
+        <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
+          <!-- Main Card Header (Single Clean Header with Name, Count, Role Badge & Phone) -->
+          <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
                 ${isVendor ? '🏢' : '👤'}
@@ -3078,30 +3170,47 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
-                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${projects.length}</span>
+                  <span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${activeProjects.length}</span>
                 </div>
-                <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
+                  ${c.phone ? `<span class="text-[11px] font-mono text-slate-500">📞 ${c.phone}</span>` : ''}
+                </div>
               </div>
             </div>
 
             <div class="flex items-center gap-2.5 shrink-0">
               ${statusBadge}
-              <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200" style="${shouldAutoExpand ? 'transform: rotate(90deg);' : ''}"></span>
+              <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200" style="${shouldAutoExpand ? 'transform: rotate(90deg);' : ''}">▶</span>
             </div>
           </div>
 
-          <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/70 p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-slate-200">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 truncate">${c.name} <span class="text-[10px] font-semibold text-slate-400">(${entityRoleLabel})</span></p>
-                <p class="text-[11px] font-mono text-slate-500">${c.phone || 'N/A'}</p>
+          <!-- Expanded Body (No Duplicate Name Row — Clean Action Toolbar + Period Summary + Project Cards) -->
+          <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
+            
+            <!-- Summary Row + Direct Action Buttons (No Duplicate Name) -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div class="grid grid-cols-3 gap-2 text-center text-xs flex-1">
+                <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200/80">
+                  <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${activeProjects.length})</span>
+                  <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
+                </div>
+                <div class="bg-emerald-50/60 px-2.5 py-2 rounded-xl border border-emerald-200/80">
+                  <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
+                  <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
+                </div>
+                <div class="bg-amber-50/60 px-2.5 py-2 rounded-xl border border-amber-200/80">
+                  <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
+                  <p class="font-bold text-amber-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientDue.toLocaleString('en-IN')}</p>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 no-print relative">
-                <button type="button" onclick="openProjectActionModal('add_project', '${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer">
+
+              <div class="flex items-center justify-end gap-1.5 shrink-0 no-print relative">
+                <button type="button" onclick="openProjectActionModal('add_project', '${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer">
                   <span>＋</span> <span>নতুন প্রজেক্ট</span>
                 </button>
                 <div class="relative">
-                  <button type="button" onclick="toggleClientMoreDropdown('${clientMoreId}', event)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer" title="আরও অপশন">•••</button>
+                  <button type="button" onclick="toggleClientMoreDropdown('${clientMoreId}', event)" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer" title="আরও অপশন">•••</button>
                   <div id="${clientMoreId}" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1 w-36 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30">
                     <button type="button" onclick="openEditClientModal('${c.id}'); document.getElementById('${clientMoreId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer">
                       <span>✏️</span> <span>ক্লায়েন্ট এডিট</span>
@@ -3114,21 +3223,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200">
-                <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${projects.length})</span>
-                <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
-              </div>
-              <div class="bg-emerald-50/50 px-2.5 py-2 rounded-xl border border-emerald-200">
-                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
-                <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
-              </div>
-              <div class="bg-amber-50/50 px-2.5 py-2 rounded-xl border border-amber-200">
-                <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
-                <p class="font-bold text-amber-600 font-mono text-xs hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</p>
-              </div>
-            </div>
-
+            <!-- Project Cards -->
             <div class="space-y-2.5">
               ${projectCardsHtml}
             </div>
@@ -3140,7 +3235,6 @@
     // =========================================================================
     // MULTI-PROJECT & COST MODAL HANDLERS
     // =========================================================================
-    // ৯. প্রজেক্ট, জমা, নিজস্ব খরচ, ভেন্ডর খরচ, অফিস খরচ ও মূলধন সেভ/আপডেট/ডিলিট হ্যান্ডলার
     window.openProjectActionModal = function(mode, clientId, projectId = '') {
       const modal = document.getElementById('projectActionModal');
       const titleEl = document.getElementById('projectActionModalTitle');
