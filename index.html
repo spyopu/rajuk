@@ -2300,6 +2300,11 @@
 
     window.toggleClientCard = function(clientId) {
       toggleAccordion(`acc-client-${clientId}`);
+      const accBody = document.getElementById(`acc-client-${clientId}`);
+      const headerPhoneEl = document.getElementById(`header-phone-${clientId}`);
+      if (accBody && headerPhoneEl) {
+        headerPhoneEl.classList.toggle('hidden', accBody.classList.contains('hidden'));
+      }
     };
 
     window.switchTab = function(tabId) {
@@ -3171,15 +3176,15 @@
       const clientMoreId = `client-more-${c.id}`;
       const outerCardHighlight = shouldAutoExpand ? 'ring-2 ring-rose-500/30 border-rose-400' : defaultCardBorder;
       const telHref = formatTelHref(c.phone);
-      const expandedPhoneHtml = c.phone
+      const headerPhoneHtml = c.phone
         ? (telHref
-            ? `<a href="${telHref}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-[11px] font-mono font-semibold text-slate-700 hover:text-rose-600 transition cursor-pointer shadow-2xs" title="কল করতে ক্লিক করুন"><span>📞</span><span>${c.phone}</span></a>`
-            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono font-semibold text-slate-600"><span>📞</span><span>${c.phone}</span></span>`)
+            ? `<a id="header-phone-${c.id}" href="${telHref}" onclick="event.stopPropagation()" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-[10px] font-mono font-semibold text-slate-700 hover:text-rose-600 transition cursor-pointer" title="কল করতে ক্লিক করুন"><span>📞</span><span>${c.phone}</span></a>`
+            : `<span id="header-phone-${c.id}" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-mono font-semibold text-slate-600"><span>📞</span><span>${c.phone}</span></span>`)
         : '';
 
       return `
         <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Main Card Header (Collapsed by default with mobile number hidden) -->
+          <!-- Main Card Header (Mobile number hidden when collapsed, shown beside Client/Vendor badge when expanded) -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -3190,8 +3195,9 @@
                   <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
                   <span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${activeProjects.length}</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 mt-1">
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
+                  ${headerPhoneHtml}
                 </div>
               </div>
             </div>
@@ -3202,10 +3208,8 @@
             </div>
           </div>
 
-          <!-- Expanded Body (Shows Mobile Number as Clickable tel: Link + Action Toolbar + Period Summary + Project Cards) -->
+          <!-- Expanded Body (Action Toolbar + Period Summary + Project Cards) -->
           <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
-            
-            ${expandedPhoneHtml ? `<div class="flex items-center justify-between gap-2 flex-wrap">${expandedPhoneHtml}</div>` : ''}
 
             <!-- Summary Row + Direct Action Buttons -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
