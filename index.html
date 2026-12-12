@@ -2983,7 +2983,7 @@
         <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: ${textColor};">
           ${clientDue > 0
             ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>`
-            : `<span class="text-[11px] font-semibold">Paid</span>`}
+            : `<span class="text-[11px] font-semibold"></span>`}
           <span class="inline-block w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
         </span>`;
 
@@ -3069,7 +3069,7 @@
 
         const projDueBadge = m.due > 0
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono hide-sensitive">বকেয়া: ৳${m.due.toLocaleString('en-IN')}</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>`;
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>`;
 
         return `
           <div class="${projCardBorderClass} transition-all duration-200 rounded-xl p-3.5 shadow-2xs space-y-3">
