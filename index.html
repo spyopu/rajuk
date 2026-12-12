@@ -2983,7 +2983,7 @@
         <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: ${textColor};">
           ${clientDue > 0
             ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>`
-            : `<span class="text-[11px] font-semibold"></span>`}
+            : `<span class="text-[11px] font-semibold">Paid</span>`}
           <span class="inline-block w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
         </span>`;
 
@@ -3171,15 +3171,15 @@
       const clientMoreId = `client-more-${c.id}`;
       const outerCardHighlight = shouldAutoExpand ? 'ring-2 ring-rose-500/30 border-rose-400' : defaultCardBorder;
       const telHref = formatTelHref(c.phone);
-      const phoneBadgeHtml = c.phone
+      const expandedPhoneHtml = c.phone
         ? (telHref
-            ? `<a href="${telHref}" onclick="event.stopPropagation()" class="text-[11px] font-mono text-slate-600 hover:text-rose-600 underline decoration-slate-300 hover:decoration-rose-500 underline-offset-2 transition cursor-pointer" title="কল করতে ক্লিক করুন">📞 ${c.phone}</a>`
-            : `<span class="text-[11px] font-mono text-slate-500">📞 ${c.phone}</span>`)
+            ? `<a href="${telHref}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-[11px] font-mono font-semibold text-slate-700 hover:text-rose-600 transition cursor-pointer shadow-2xs" title="কল করতে ক্লিক করুন"><span>📞</span><span>${c.phone}</span></a>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono font-semibold text-slate-600"><span>📞</span><span>${c.phone}</span></span>`)
         : '';
 
       return `
         <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Main Card Header (Single Clean Header with Name, Count, Role Badge & Phone) -->
+          <!-- Main Card Header (Collapsed by default with mobile number hidden) -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -3192,7 +3192,6 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 mt-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
-                  ${phoneBadgeHtml}
                 </div>
               </div>
             </div>
@@ -3203,10 +3202,12 @@
             </div>
           </div>
 
-          <!-- Expanded Body (No Duplicate Name Row — Clean Action Toolbar + Period Summary + Project Cards) -->
+          <!-- Expanded Body (Shows Mobile Number as Clickable tel: Link + Action Toolbar + Period Summary + Project Cards) -->
           <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
             
-            <!-- Summary Row + Direct Action Buttons (No Duplicate Name) -->
+            ${expandedPhoneHtml ? `<div class="flex items-center justify-between gap-2 flex-wrap">${expandedPhoneHtml}</div>` : ''}
+
+            <!-- Summary Row + Direct Action Buttons -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div class="grid grid-cols-3 gap-2 text-center text-xs flex-1">
                 <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200/80">
