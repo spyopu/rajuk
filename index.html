@@ -850,7 +850,7 @@
       <form id="pa-income-form" class="space-y-2.5 hidden">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">জমার পরিমাণ (৳)</label>
+            <label id="pa-inc-amount-label" class="block text-[11px] font-bold text-slate-700 mb-0.5">জমার পরিমাণ (৳)</label>
             <input type="number" id="pa-inc-amount" placeholder="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-mono font-bold outline-none">
           </div>
           <div>
@@ -868,7 +868,7 @@
             <input type="text" id="pa-inc-details" placeholder="যেমন: ১ম কিস্তি জমা" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs outline-none">
           </div>
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">টাকা জমা সেভ করুন</button>
+        <button id="pa-inc-submit-btn" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl py-2.5 text-xs transition shadow-md mt-1">টাকা জমা সেভ করুন</button>
       </form>
 
       <!-- 3. Own Cost Form -->
@@ -2143,6 +2143,7 @@
       let capitalLines = [];
 
       farmData.forEach(c => {
+        const isVendorCard = (c.entityType === 'vendor');
         const projects = normalizeClientProjects(c);
         projects.forEach(p => {
           (p.history || []).forEach(t => {
@@ -2150,7 +2151,7 @@
             const amt = parseFloat(t.amount) || 0;
             if (amt <= 0) return;
 
-            if (t.type === 'income') {
+            if (!isVendorCard && t.type === 'income') {
               totalIncome += amt;
             } else if (t.type === 'expense') {
               totalProjectExpense += amt;
@@ -2550,44 +2551,55 @@
       let pastCollection = 0, pastPrjExpense = 0, pastOfficeExpense = 0, pastOwnerInjection = 0, pastOwnerDrawing = 0;
 
       farmData.forEach(c => {
+        const isVendorCard = (c.entityType === 'vendor');
         const allTx = getAllClientTransactions(c);
         const clientBudget = getClientTotalBudget(c);
         budget += clientBudget;
 
         allTx.forEach(t => {
+          const amt = parseFloat(t.amount) || 0;
           if (isPastPeriod(t.date)) {
-            if (t.type === 'income') pastCollection += (t.amount || 0);
-            if (t.type === 'expense') pastPrjExpense += (t.amount || 0);
+            if (!isVendorCard && t.type === 'income') pastCollection += amt;
+            if (t.type === 'expense') pastPrjExpense += amt;
           }
           if (isTargetPeriod(t.date)) {
-            if (t.type === 'income') {
-              collection += (t.amount || 0);
+            if (!isVendorCard && t.type === 'income') {
+              collection += amt;
               filteredProjectIncomeList.push({ ...t, clientName: c.name, projectName: t.projectName });
             }
             if (t.type === 'expense') {
-              prjExpense += (t.amount || 0);
-              const labelPrefix = t.vendorName ? `[${t.vendorName}] ` : (t.costCategory === 'own' ? '[নিজস্ব] ' : '');
-              filteredProjectCostList.push({ ...t, clientName: c.name, projectName: `${t.projectCode}: ${t.projectName}`, details: `${labelPrefix}${t.details || ''}` });
+              prjExpense += amt;
+              const labelPrefix = isVendorCard
+                ? `[ভেন্ডর পরিশোধ] `
+                : (t.vendorName ? `[${t.vendorName}] ` : (t.costCategory === 'own' ? '[নিজস্ব] ' : ''));
+              filteredProjectCostList.push({
+                ...t,
+                clientName: c.name,
+                projectName: `${t.projectCode}: ${t.projectName}`,
+                details: `${labelPrefix}${t.details || (isVendorCard ? 'ভেন্ডর বিল পরিশোধ' : '')}`
+              });
             }
           }
         });
 
-        const isVendorClient = (c.entityType === 'vendor');
         let clientEffectiveDue = 0;
         const clientProjects = normalizeClientProjects(c);
         clientProjects.forEach(p => {
           const pBudget = parseFloat(p.budget) || 0;
+          let pCreditAdded = 0;
           let pSettled = 0;
           (p.history || []).forEach(t => {
             const amt = parseFloat(t.amount) || 0;
             const disc = parseFloat(t.discount) || 0;
-            if (isVendorClient) {
+            if (isVendorCard) {
+              if (t.type === 'income') pCreditAdded += amt;
               if (t.type === 'expense') pSettled += (amt + disc);
             } else {
               if (t.type === 'income') pSettled += (amt + disc);
             }
           });
-          clientEffectiveDue += Math.max(0, pBudget - pSettled);
+          const totalObligation = isVendorCard ? (pBudget + pCreditAdded) : pBudget;
+          clientEffectiveDue += Math.max(0, totalObligation - pSettled);
         });
         due += clientEffectiveDue;
       });
@@ -2716,9 +2728,10 @@
       let runningBalance = 0;
       const yearStartPrefix = `${yearVal}-01`;
       farmData.forEach(c => {
+        const isVendorCard = (c.entityType === 'vendor');
         getAllClientTransactions(c).forEach(t => {
           if (t.date && getDateMonthPrefix(t.date) < yearStartPrefix) {
-            if (t.type === 'income') runningBalance += (t.amount || 0);
+            if (!isVendorCard && t.type === 'income') runningBalance += (t.amount || 0);
             if (t.type === 'expense') runningBalance -= (t.amount || 0);
           }
         });
@@ -2742,9 +2755,10 @@
         let mInc = 0, mExp = 0, mOwnerIn = 0, mOwnerOut = 0;
 
         farmData.forEach(c => {
+          const isVendorCard = (c.entityType === 'vendor');
           getAllClientTransactions(c).forEach(t => {
             if (getDateMonthPrefix(t.date) === monthPrefix) {
-              if (t.type === 'income') mInc += (t.amount || 0);
+              if (!isVendorCard && t.type === 'income') mInc += (t.amount || 0);
               if (t.type === 'expense') mExp += (t.amount || 0);
             }
           });
@@ -3040,9 +3054,9 @@
           let descDisplay = t.details || '';
 
           if (isVendor) {
-            badgeText = t.type === 'expense' ? 'পরিশোধ' : 'বিল';
-            badgeClass = t.type === 'expense' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200';
-            if (!descDisplay) descDisplay = 'ভেন্ডর পেমেন্ট';
+            badgeText = t.type === 'expense' ? 'নগদ পরিশোধ' : 'বাকি বিল/চুক্তি';
+            badgeClass = t.type === 'expense' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200';
+            if (!descDisplay) descDisplay = t.type === 'expense' ? 'ভেন্ডর বিল পরিশোধ' : 'ভেন্ডর বাকি বিল/চুক্তি';
           } else if (t.type === 'income') {
             badgeText = 'জমা';
             badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -3069,7 +3083,7 @@
                 </div>
               </td>
               <td class="py-2 px-2.5 text-slate-500 font-mono text-[10px]">${t.date || ''}</td>
-              <td class="py-2 px-2.5 text-right font-mono font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'} hide-sensitive">৳${(t.amount || 0).toLocaleString('en-IN')}</td>
+              <td class="py-2 px-2.5 text-right font-mono font-bold ${isVendor ? (t.type === 'expense' ? 'text-rose-600' : 'text-amber-600') : (t.type === 'income' ? 'text-emerald-600' : 'text-rose-600')} hide-sensitive">৳${(t.amount || 0).toLocaleString('en-IN')}</td>
               <td class="py-2 px-2.5 text-right no-print">
                 <div class="flex items-center justify-end gap-1">
                   ${t.type === 'income' ? `<button onclick="printClientInvoice('${c.id}', '${p.id}', '${t.id}')" class="p-1 hover:bg-slate-100 text-slate-500 rounded transition" title="রিসিট প্রিন্ট">🖨️</button>` : ''}
@@ -3289,7 +3303,13 @@
         document.getElementById('pa-proj-date').value = todayStr;
         document.getElementById('pa-project-form').classList.remove('hidden');
       } else if (mode === 'income') {
-        titleEl.innerText = "প্রজেক্ট পেমেন্ট / জমা যুক্ত করুন";
+        const client = farmData.find(c => c.id === clientId);
+        const isVendorCard = Boolean(client && client.entityType === 'vendor');
+        titleEl.innerText = isVendorCard ? "ভেন্ডর বিল পরিশোধ যুক্ত করুন (নগদ)" : "প্রজেক্ট পেমেন্ট / জমা যুক্ত করুন";
+        const amtLabel = document.getElementById('pa-inc-amount-label');
+        const subBtn = document.getElementById('pa-inc-submit-btn');
+        if (amtLabel) amtLabel.innerText = isVendorCard ? "পরিশোধের পরিমাণ (৳)" : "জমার পরিমাণ (৳)";
+        if (subBtn) subBtn.innerText = isVendorCard ? "নগদ পরিশোধ সেভ করুন" : "টাকা জমা সেভ করুন";
         document.getElementById('pa-income-form').reset();
         document.getElementById('pa-inc-date').value = todayStr;
         document.getElementById('pa-inc-discount').value = 0;
