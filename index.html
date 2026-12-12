@@ -2936,27 +2936,40 @@
           t.vendorName,
           t.details,
           t.amount,
-          t.costCategory === 'vendor' ? 'vendor' : (t.costCategory === 'own' ? 'own' : '')
+          t.costCategory === 'vendor' ? 'vendor ভেন্ডর' : (t.costCategory === 'own' ? 'own নিজস্ব' : '')
         ];
         if (txTextFields.some(f => normSearchVal(f).includes(q))) return true;
         return doesDateMatchQuery(t.date, q);
       });
     }
 
+    function doesVendorEntityMatchQuery(c, q) {
+      if (!q || (c.entityType || 'client') !== 'vendor') return false;
+      const vendorKeywords = ['vendor', 'vendors', 'ভেন্ডর', 'ভেন্ডরস'];
+      if (vendorKeywords.some(kw => kw.includes(q) || q.includes(kw))) return true;
+      return (
+        normSearchVal(c.name).includes(q) ||
+        normSearchVal(c.phone).includes(q) ||
+        normSearchVal(c.project).includes(q) ||
+        normSearchVal(c.projectType).includes(q)
+      );
+    }
+
     function getScopedProjectsForClient(c, query) {
-      const isVendor = (c.entityType === 'vendor');
+      const isVendor = ((c.entityType || 'client') === 'vendor');
       let scoped = normalizeClientProjects(c);
 
       const isClientNameOrPhoneMatch = Boolean(query) && (
         normSearchVal(c.name).includes(query) ||
         normSearchVal(c.phone).includes(query)
       );
+      const isVendorMatch = Boolean(query) && isVendor && doesVendorEntityMatchQuery(c, query);
 
       if (query) {
         const matchingProjs = scoped.filter(p => isProjectSpecificMatch(p, query));
         if (matchingProjs.length > 0) {
           scoped = matchingProjs;
-        } else if (!isClientNameOrPhoneMatch) {
+        } else if (!isClientNameOrPhoneMatch && !isVendorMatch) {
           scoped = [];
         }
       }
@@ -3203,9 +3216,9 @@
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">চুক্তি</span>
                 <span class="font-bold text-slate-800 font-mono hide-sensitive">৳${m.budget.toLocaleString('en-IN')}</span>
               </div>
-              <div class="bg-emerald-50/50 px-2 py-1.5 rounded-lg border border-emerald-200/70">
-                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'পরিশোধ' : 'জমা'}</span>
-                <span class="font-bold text-emerald-600 font-mono hide-sensitive">৳${m.paid.toLocaleString('en-IN')}</span>
+              <div class="${!isVendor ? 'bg-emerald-50/50 border-emerald-200/70' : 'bg-rose-50/50 border-rose-200/70'} px-2 py-1.5 rounded-lg border">
+                <span class="text-[9px] ${!isVendor ? 'text-emerald-600' : 'text-rose-600'} font-bold uppercase block">${isVendor ? 'পরিশোধ' : 'জমা'}</span>
+                <span class="font-bold ${!isVendor ? 'text-emerald-600' : 'text-rose-600'} font-mono hide-sensitive">৳${m.paid.toLocaleString('en-IN')}</span>
               </div>
               <div class="bg-amber-50/50 px-2 py-1.5 rounded-lg border border-amber-200/70">
                 <span class="text-[9px] text-amber-600 font-bold uppercase block">বকেয়া</span>
@@ -3305,9 +3318,9 @@
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${activeProjects.length})</span>
                 <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
               </div>
-              <div class="bg-emerald-50/60 px-2.5 py-2 rounded-xl border border-emerald-200/80">
-                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
-                <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
+              <div class="${!isVendor ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-rose-50/60 border-rose-200/80'} px-2.5 py-2 rounded-xl border">
+                <span class="text-[9px] ${!isVendor ? 'text-emerald-600' : 'text-rose-600'} font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
+                <p class="font-bold ${!isVendor ? 'text-emerald-600' : 'text-rose-600'} font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
               </div>
               <div class="bg-amber-50/60 px-2.5 py-2 rounded-xl border border-amber-200/80">
                 <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
