@@ -2301,9 +2301,23 @@
     window.toggleClientCard = function(clientId) {
       toggleAccordion(`acc-client-${clientId}`);
       const accBody = document.getElementById(`acc-client-${clientId}`);
+      const isCollapsed = accBody ? accBody.classList.contains('hidden') : true;
+
       const headerPhoneEl = document.getElementById(`header-phone-${clientId}`);
-      if (accBody && headerPhoneEl) {
-        headerPhoneEl.classList.toggle('hidden', accBody.classList.contains('hidden'));
+      if (headerPhoneEl) {
+        headerPhoneEl.classList.toggle('hidden', isCollapsed);
+        headerPhoneEl.classList.toggle('inline-flex', !isCollapsed);
+      }
+
+      const headerStatusEl = document.getElementById(`header-status-${clientId}`);
+      if (headerStatusEl) {
+        headerStatusEl.classList.toggle('hidden', !isCollapsed);
+      }
+
+      const headerActionsEl = document.getElementById(`header-actions-${clientId}`);
+      if (headerActionsEl) {
+        headerActionsEl.classList.toggle('hidden', isCollapsed);
+        headerActionsEl.classList.toggle('flex', !isCollapsed);
       }
     };
 
@@ -2984,14 +2998,6 @@
         textColor = '#d97706';
       }
 
-      const statusBadge = `
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color: ${textColor};">
-          ${clientDue > 0
-            ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>`
-            : `<span class="text-[11px] font-semibold">Paid</span>`}
-          <span class="inline-block w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
-        </span>`;
-
       const defaultCardBorder = isVendor
         ? 'border border-purple-200 hover:border-purple-500 hover:shadow-md'
         : 'border border-rose-200 hover:border-rose-500 hover:shadow-md';
@@ -3003,6 +3009,14 @@
 
       const hasSpecificProjectMatch = Boolean(activeQuery) && activeProjects.some(p => isProjectSpecificMatch(p, activeQuery));
       const shouldAutoExpand = Boolean(activeQuery) && (isClientNameOrPhoneMatch || hasSpecificProjectMatch);
+
+      const statusBadge = `
+        <span id="header-status-${c.id}" class="${shouldAutoExpand ? 'hidden' : 'inline-flex'} items-center gap-1.5 text-xs font-bold" style="color: ${textColor};">
+          ${clientDue > 0
+            ? `<span class="font-mono hide-sensitive">৳${clientDue.toLocaleString('en-IN')}</span>`
+            : `<span class="text-[11px] font-semibold">Paid</span>`}
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
+        </span>`;
 
       const displayProjects = [...activeProjects].sort((a, b) => {
         const da = a.date || '0000-00-00';
@@ -3172,19 +3186,18 @@
         `;
       }).join('');
 
-      const entityRoleLabel = isVendor ? 'Vendor' : 'Client';
       const clientMoreId = `client-more-${c.id}`;
       const outerCardHighlight = shouldAutoExpand ? 'ring-2 ring-rose-500/30 border-rose-400' : defaultCardBorder;
       const telHref = formatTelHref(c.phone);
       const headerPhoneHtml = c.phone
         ? (telHref
-            ? `<a id="header-phone-${c.id}" href="${telHref}" onclick="event.stopPropagation()" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-[10px] font-mono font-semibold text-slate-700 hover:text-rose-600 transition cursor-pointer" title="কল করতে ক্লিক করুন"><span>📞</span><span>${c.phone}</span></a>`
-            : `<span id="header-phone-${c.id}" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-mono font-semibold text-slate-600"><span>📞</span><span>${c.phone}</span></span>`)
+            ? `<a id="header-phone-${c.id}" href="${telHref}" onclick="event.stopPropagation()" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-[10px] font-mono font-semibold text-slate-700 hover:text-rose-600 transition cursor-pointer" title="কল করতে ক্লিক করুন"><span>📞</span><span>${c.phone}</span></a>`
+            : `<span id="header-phone-${c.id}" class="${shouldAutoExpand ? 'inline-flex' : 'hidden'} items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-mono font-semibold text-slate-600"><span>📞</span><span>${c.phone}</span></span>`)
         : '';
 
       return `
         <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Main Card Header (Mobile number hidden when collapsed, shown beside Client/Vendor badge when expanded) -->
+          <!-- Main Card Header (No Client/Vendor badge; Phone below name & +নতুন প্রজেক্ট / ••• on right when expanded) -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -3195,45 +3208,18 @@
                   <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
                   <span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-full text-[10px] font-bold shrink-0 ${isVendor ? 'bg-violet-100 text-violet-700' : 'bg-rose-100 text-rose-700'}">${activeProjects.length}</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
-                  ${headerPhoneHtml}
-                </div>
+                ${headerPhoneHtml}
               </div>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
               ${statusBadge}
-              <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200" style="${shouldAutoExpand ? 'transform: rotate(90deg);' : ''}"></span>
-            </div>
-          </div>
-
-          <!-- Expanded Body (Action Toolbar + Period Summary + Project Cards) -->
-          <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
-
-            <!-- Summary Row + Direct Action Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div class="grid grid-cols-3 gap-2 text-center text-xs flex-1">
-                <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200/80">
-                  <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${activeProjects.length})</span>
-                  <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
-                </div>
-                <div class="bg-emerald-50/60 px-2.5 py-2 rounded-xl border border-emerald-200/80">
-                  <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
-                  <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
-                </div>
-                <div class="bg-amber-50/60 px-2.5 py-2 rounded-xl border border-amber-200/80">
-                  <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
-                  <p class="font-bold text-amber-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientDue.toLocaleString('en-IN')}</p>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-end gap-1.5 shrink-0 no-print relative">
-                <button type="button" onclick="openProjectActionModal('add_project', '${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer">
+              <div id="header-actions-${c.id}" onclick="event.stopPropagation()" class="${shouldAutoExpand ? 'flex' : 'hidden'} items-center gap-1.5 no-print relative">
+                <button type="button" onclick="event.stopPropagation(); openProjectActionModal('add_project', '${c.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer whitespace-nowrap">
                   <span>＋</span> <span>নতুন প্রজেক্ট</span>
                 </button>
                 <div class="relative">
-                  <button type="button" onclick="toggleClientMoreDropdown('${clientMoreId}', event)" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer" title="আরও অপশন">•••</button>
+                  <button type="button" onclick="toggleClientMoreDropdown('${clientMoreId}', event)" class="px-2 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer" title="আরও অপশন">•••</button>
                   <div id="${clientMoreId}" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1 w-36 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30">
                     <button type="button" onclick="openEditClientModal('${c.id}'); document.getElementById('${clientMoreId}').classList.add('hidden')" class="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer">
                       <span>✏️</span> <span>ক্লায়েন্ট এডিট</span>
@@ -3243,6 +3229,27 @@
                     </button>
                   </div>
                 </div>
+              </div>
+              <span id="acc-client-${c.id}-arrow" class="text-slate-400 text-xs transition-transform duration-200" style="${shouldAutoExpand ? 'transform: rotate(90deg);' : ''}"></span>
+            </div>
+          </div>
+
+          <!-- Expanded Body (Full-width Period Summary + Project Cards) -->
+          <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
+
+            <!-- Full-Width Summary Row -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs w-full">
+              <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200/80">
+                <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${activeProjects.length})</span>
+                <p class="font-bold text-slate-800 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalBudget.toLocaleString('en-IN')}</p>
+              </div>
+              <div class="bg-emerald-50/60 px-2.5 py-2 rounded-xl border border-emerald-200/80">
+                <span class="text-[9px] text-emerald-600 font-bold uppercase block">${isVendor ? 'মোট পরিশোধ' : 'মোট জমা'}</span>
+                <p class="font-bold text-emerald-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientTotalPaid.toLocaleString('en-IN')}</p>
+              </div>
+              <div class="bg-amber-50/60 px-2.5 py-2 rounded-xl border border-amber-200/80">
+                <span class="text-[9px] text-amber-600 font-bold uppercase block">মোট বকেয়া</span>
+                <p class="font-bold text-amber-600 font-mono text-xs hide-sensitive mt-0.5">৳${clientDue.toLocaleString('en-IN')}</p>
               </div>
             </div>
 
