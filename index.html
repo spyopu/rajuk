@@ -1344,6 +1344,16 @@
       return cleaned.toLowerCase();
     }
 
+    function formatTelHref(phone) {
+      if (phone === null || phone === undefined) return '';
+      const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      let cleaned = String(phone).replace(/[০-৯]/g, d => bnToEn[d] || d).trim();
+      const hasPlus = cleaned.startsWith('+');
+      const digitsOnly = cleaned.replace(/[^\d]/g, '');
+      if (!digitsOnly) return '';
+      return `tel:${hasPlus ? '+' : ''}${digitsOnly}`;
+    }
+
     function buildStrictMergeKey(entity, forcedCategory) {
       const normName = normalizeEntityName(entity.name);
       const normPhone = normalizeEntityPhone(entity.phone);
@@ -3160,6 +3170,12 @@
       const entityRoleLabel = isVendor ? 'Vendor' : 'Client';
       const clientMoreId = `client-more-${c.id}`;
       const outerCardHighlight = shouldAutoExpand ? 'ring-2 ring-rose-500/30 border-rose-400' : defaultCardBorder;
+      const telHref = formatTelHref(c.phone);
+      const phoneBadgeHtml = c.phone
+        ? (telHref
+            ? `<a href="${telHref}" onclick="event.stopPropagation()" class="text-[11px] font-mono text-slate-600 hover:text-rose-600 underline decoration-slate-300 hover:decoration-rose-500 underline-offset-2 transition cursor-pointer" title="কল করতে ক্লিক করুন">📞 ${c.phone}</a>`
+            : `<span class="text-[11px] font-mono text-slate-500">📞 ${c.phone}</span>`)
+        : '';
 
       return `
         <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
@@ -3176,7 +3192,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 mt-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${isVendor ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">${entityRoleLabel}</span>
-                  ${c.phone ? `<span class="text-[11px] font-mono text-slate-500">📞 ${c.phone}</span>` : ''}
+                  ${phoneBadgeHtml}
                 </div>
               </div>
             </div>
