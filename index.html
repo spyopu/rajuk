@@ -2983,9 +2983,14 @@
         }))
         .filter(item => item.scopedProjects.length > 0);
 
+      const totalMatchingProjects = filteredWithScope.reduce(
+        (sum, item) => sum + item.scopedProjects.length,
+        0
+      );
+
       const countBadge = document.getElementById('searchCountBadge');
       if (countBadge) {
-        countBadge.innerText = String(filteredWithScope.length);
+        countBadge.innerText = String(totalMatchingProjects);
       }
 
       if (filteredWithScope.length === 0) {
