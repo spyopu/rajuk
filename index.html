@@ -49,6 +49,13 @@
       display: none !important;
     }
 
+    /* PIN Keypad Button Styling & Touch Responsiveness */
+    .pin-key-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     /* Print Styles */
     @media print {
       body * { visibility: hidden; }
@@ -125,6 +132,193 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <!-- Early PIN Lock Screen Handler so keypad works immediately on app open -->
+  <script>
+    (function() {
+      const EARLY_PIN_CODE = "6219";
+      let earlyEnteredPin = "";
+      let lastPinInputTimestamp = 0;
+
+      function updateEarlyPinDots() {
+        for (let i = 0; i < 4; i++) {
+          const dot = document.getElementById(`dot-${i}`);
+          if (dot) {
+            if (i < earlyEnteredPin.length) {
+              dot.classList.add('bg-rose-600', 'border-rose-600');
+              dot.classList.remove('border-gray-300');
+            } else {
+              dot.classList.remove('bg-rose-600', 'border-rose-600');
+              dot.classList.add('border-gray-300');
+            }
+          }
+        }
+      }
+
+      function hideEarlyPinLockScreen() {
+        const lockScreen = document.getElementById('pinLockScreen');
+        if (lockScreen) {
+          lockScreen.classList.add('hidden');
+          lockScreen.style.display = 'none';
+        }
+      }
+
+      function verifyEarlyPin() {
+        const statusText = document.getElementById('pinStatusText');
+        if (earlyEnteredPin === EARLY_PIN_CODE) {
+          earlyEnteredPin = "";
+          updateEarlyPinDots();
+          hideEarlyPinLockScreen();
+          if (typeof window.__syncPinStateFromEarly === 'function') {
+            window.__syncPinStateFromEarly("", true);
+          }
+        } else {
+          if (statusText) {
+            statusText.innerText = "ভুল PIN! আবার চেষ্টা করুন";
+            statusText.classList.remove('text-gray-700');
+            statusText.classList.add('text-rose-600');
+          }
+          earlyEnteredPin = "";
+          updateEarlyPinDots();
+          if (typeof window.__syncPinStateFromEarly === 'function') {
+            window.__syncPinStateFromEarly("", false);
+          }
+        }
+      }
+
+      window.pressKey = function(key, event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const nowTs = Date.now();
+        if (nowTs - lastPinInputTimestamp < 120) return;
+        lastPinInputTimestamp = nowTs;
+
+        const digit = String(key || '').trim();
+        if (!/^[0-9]$/.test(digit)) return;
+
+        if (earlyEnteredPin.length < 4) {
+          earlyEnteredPin += digit;
+          const statusText = document.getElementById('pinStatusText');
+          if (statusText && earlyEnteredPin.length === 1) {
+            statusText.innerText = "PIN দিয়ে লগইন করুন";
+            statusText.classList.remove('text-rose-600');
+            statusText.classList.add('text-gray-700');
+          }
+          updateEarlyPinDots();
+          if (typeof window.__syncPinStateFromEarly === 'function') {
+            window.__syncPinStateFromEarly(earlyEnteredPin, false);
+          }
+          if (earlyEnteredPin.length === 4) {
+            setTimeout(verifyEarlyPin, 120);
+          }
+        }
+      };
+
+      window.deleteKey = function(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const nowTs = Date.now();
+        if (nowTs - lastPinInputTimestamp < 120) return;
+        lastPinInputTimestamp = nowTs;
+
+        if (earlyEnteredPin.length > 0) {
+          earlyEnteredPin = earlyEnteredPin.slice(0, -1);
+          updateEarlyPinDots();
+          if (typeof window.__syncPinStateFromEarly === 'function') {
+            window.__syncPinStateFromEarly(earlyEnteredPin, false);
+          }
+        }
+      };
+
+      window.unlockWithFingerprint = async function(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        try {
+          if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            if (!available) {
+              if (typeof window.showMessageModal === 'function') {
+                window.showMessageModal("আপনার ডিভাইসে ফিঙ্গারপ্রিন্ট সেট করা নেই। PIN ব্যবহার করুন।");
+              }
+              return;
+            }
+          }
+
+          if (!navigator.credentials || !navigator.credentials.create) {
+            if (typeof window.showMessageModal === 'function') {
+              window.showMessageModal("এই ব্রাউজারে ফিঙ্গারপ্রিন্ট সাপোর্ট নেই। PIN ব্যবহার করুন।");
+            }
+            return;
+          }
+
+          const publicKey = {
+            challenge: new Uint8Array([21, 31, 105, 78, 18, 45, 67, 89]),
+            rp: { name: "DigitalKhata" },
+            user: { id: new Uint8Array([1, 2, 3, 4]), name: "user@digitalkhata", displayName: "User" },
+            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+            timeout: 60000,
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+            attestation: "none"
+          };
+
+          const credential = await navigator.credentials.create({ publicKey });
+          if (credential) {
+            earlyEnteredPin = "";
+            updateEarlyPinDots();
+            hideEarlyPinLockScreen();
+            if (typeof window.__syncPinStateFromEarly === 'function') {
+              window.__syncPinStateFromEarly("", true);
+            }
+          }
+        } catch (error) {
+          console.log("Fingerprint cancelled or unavailable:", error);
+        }
+      };
+
+      window.__setEarlyPinValue = function(val) {
+        earlyEnteredPin = String(val || '').slice(0, 4);
+        updateEarlyPinDots();
+      };
+
+      function bindKeypadDirectListeners() {
+        const lockScreen = document.getElementById('pinLockScreen');
+        if (!lockScreen) return;
+        const buttons = lockScreen.querySelectorAll('[data-pin-key], [data-pin-action]');
+        buttons.forEach(btn => {
+          if (btn.dataset.pinBound === 'true') return;
+          btn.dataset.pinBound = 'true';
+
+          const handleTrigger = (ev) => {
+            if (ev.type === 'pointerdown' && ev.pointerType === 'mouse' && ev.button !== 0) return;
+            const keyVal = btn.getAttribute('data-pin-key');
+            const actionVal = btn.getAttribute('data-pin-action');
+            if (keyVal !== null) {
+              window.pressKey(keyVal, ev);
+            } else if (actionVal === 'delete') {
+              window.deleteKey(ev);
+            } else if (actionVal === 'fingerprint') {
+              window.unlockWithFingerprint(ev);
+            }
+          };
+
+          btn.addEventListener('pointerdown', handleTrigger, { passive: false });
+          btn.addEventListener('click', handleTrigger);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindKeypadDirectListeners);
+      } else {
+        bindKeypadDirectListeners();
+      }
+    })();
+  </script>
 </head>
 	
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col justify-between pb-24 md:pb-8">
@@ -190,24 +384,24 @@
     </div>
 
     <div class="w-full max-w-xs grid grid-cols-3 gap-2.5 mb-2">
-      <button onpointerdown="pressKey('1')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">1</button>
-      <button onpointerdown="pressKey('2')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">2</button>
-      <button onpointerdown="pressKey('3')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">3</button>
-      <button onpointerdown="pressKey('4')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">4</button>
-      <button onpointerdown="pressKey('5')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">5</button>
-      <button onpointerdown="pressKey('6')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">6</button>
-      <button onpointerdown="pressKey('7')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">7</button>
-      <button onpointerdown="pressKey('8')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">8</button>
-      <button onpointerdown="pressKey('9')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">9</button>
+      <button type="button" data-pin-key="1" onclick="pressKey('1', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">1</button>
+      <button type="button" data-pin-key="2" onclick="pressKey('2', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">2</button>
+      <button type="button" data-pin-key="3" onclick="pressKey('3', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">3</button>
+      <button type="button" data-pin-key="4" onclick="pressKey('4', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">4</button>
+      <button type="button" data-pin-key="5" onclick="pressKey('5', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">5</button>
+      <button type="button" data-pin-key="6" onclick="pressKey('6', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">6</button>
+      <button type="button" data-pin-key="7" onclick="pressKey('7', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">7</button>
+      <button type="button" data-pin-key="8" onclick="pressKey('8', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">8</button>
+      <button type="button" data-pin-key="9" onclick="pressKey('9', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">9</button>
       
-      <button onpointerdown="unlockWithFingerprint()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-[#E21829] rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="ফিঙ্গারপ্রিন্ট">
-		  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button type="button" data-pin-action="fingerprint" onclick="unlockWithFingerprint(event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-[#E21829] rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="ফিঙ্গারপ্রিন্ট">
+		  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 		    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839-1.132c.645-2.266.99-4.659.99-7.138A8 8 0 100 8c0 .79.11 1.554.314 2.274" />
 		  </svg>
 		</button>
-	  <button onpointerdown="pressKey('0')" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">0</button>
-      <button onpointerdown="deleteKey()" class="py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-700 rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+	  <button type="button" data-pin-key="0" onclick="pressKey('0', event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-800 text-lg font-semibold rounded-2xl shadow-sm flex justify-center items-center cursor-pointer">0</button>
+      <button type="button" data-pin-action="delete" onclick="deleteKey(event)" class="pin-key-btn py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 active:scale-95 text-gray-700 rounded-2xl shadow-sm flex justify-center items-center cursor-pointer" title="মুছুন">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v12a2 2 0 01-2 2H10.828a2 2 0 01-1.414-.586L3 12z" />
         </svg>
       </button>
@@ -1233,7 +1427,7 @@
     // =========================================================================
     // CUSTOM SAFE DIALOG & TOAST HELPERS (NO NATIVE alert / confirm)
     // =========================================================================
-    function showMessageModal(message, title = "তথ্য") {
+    window.showMessageModal = function(message, title = "তথ্য") {
       const modal = document.getElementById('customDialogModal');
       const titleEl = document.getElementById('customDialogTitle');
       const msgEl = document.getElementById('customDialogMessage');
@@ -1250,7 +1444,7 @@
       okBtn.onclick = () => {
         modal.classList.add('hidden');
       };
-    }
+    };
 
     function showConfirmModal(message, onConfirm, title = "নিশ্চিত করুন") {
       const modal = document.getElementById('customDialogModal');
@@ -1328,6 +1522,15 @@
       if (!normName || !normPhone) return null;
       return `${forcedCategory}::${normName}::${normPhone}`;
     }
+
+    function getLocalDateString(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    const todayLocalDateStr = getLocalDateString();
 
     function extractRawProjectsFromRecord(record, fallbackPrefix = 'legacy') {
       if (record.projects) {
@@ -1512,14 +1715,6 @@
       }
     }
 
-    function getLocalDateString(d = new Date()) {
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    const todayLocalDateStr = getLocalDateString();
     if(document.getElementById('qc-date')) document.getElementById('qc-date').value = todayLocalDateStr;
     if(document.getElementById('qt-date')) document.getElementById('qt-date').value = todayLocalDateStr;
     if(document.getElementById('qo-date')) document.getElementById('qo-date').value = todayLocalDateStr;
@@ -1659,20 +1854,14 @@
 	  uiUpdatePipeline();
 	};
 
-    window.pressKey = function(key) {
-      if (enteredPin.length < 4) {
-        enteredPin += key;
-        updatePinDots();
-        if (enteredPin.length === 4) {
-          setTimeout(verifyPin, 100);
+    window.__syncPinStateFromEarly = function(val, unlocked) {
+      enteredPin = String(val || '').slice(0, 4);
+      if (unlocked) {
+        const lockScreen = document.getElementById('pinLockScreen');
+        if (lockScreen) {
+          lockScreen.classList.add('hidden');
+          lockScreen.style.display = 'none';
         }
-      }
-    };
-
-    window.deleteKey = function() {
-      if (enteredPin.length > 0) {
-        enteredPin = enteredPin.slice(0, -1);
-        updatePinDots();
       }
     };
 
@@ -1689,11 +1878,18 @@
           }
         }
       }
+      if (typeof window.__setEarlyPinValue === 'function') {
+        window.__setEarlyPinValue(enteredPin);
+      }
     }
 
     function verifyPin() {
       if (enteredPin === SECURITY_PASSCODE) {
-        document.getElementById('pinLockScreen').classList.add('hidden');
+        const lockScreen = document.getElementById('pinLockScreen');
+        if (lockScreen) {
+          lockScreen.classList.add('hidden');
+          lockScreen.style.display = 'none';
+        }
         enteredPin = "";
         updatePinDots();
       } else {
@@ -2812,7 +3008,6 @@
       const clean = normSearchVal(dateStr);
       if (!clean) return null;
 
-      // ISO / YYYY-MM-DD or YYYY/MM/DD
       let match = clean.match(/^(\d{4})[\/\-](\d{1,2})(?:[\/\-](\d{1,2}))?/);
       if (match) {
         const year = match[1];
@@ -2821,7 +3016,6 @@
         return { year, month, day, raw: clean };
       }
 
-      // DD-MM-YYYY or DD/MM/YYYY
       match = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (match) {
         const day = String(parseInt(match[1], 10)).padStart(2, '0');
@@ -2920,68 +3114,6 @@
       return { budget, paid, disc, due, ownCost, vendorCost, netProfit };
     }
 
-    function isProjectSpecificMatch(proj, q) {
-      if (!q) return false;
-      const textFields = [
-        proj.name,
-        proj.projectType,
-        proj.code,
-        proj.budget
-      ];
-      if (textFields.some(f => normSearchVal(f).includes(q))) return true;
-      if (doesDateMatchQuery(proj.date, q)) return true;
-
-      return (proj.history || []).some(t => {
-        const txTextFields = [
-          t.vendorName,
-          t.details,
-          t.amount,
-          t.costCategory === 'vendor' ? 'vendor ভেন্ডর' : (t.costCategory === 'own' ? 'own নিজস্ব' : '')
-        ];
-        if (txTextFields.some(f => normSearchVal(f).includes(q))) return true;
-        return doesDateMatchQuery(t.date, q);
-      });
-    }
-
-    function doesVendorEntityMatchQuery(c, q) {
-      if (!q || (c.entityType || 'client') !== 'vendor') return false;
-      const vendorKeywords = ['vendor', 'vendors', 'ভেন্ডর', 'ভেন্ডরস'];
-      if (vendorKeywords.some(kw => kw.includes(q) || q.includes(kw))) return true;
-      return (
-        normSearchVal(c.name).includes(q) ||
-        normSearchVal(c.phone).includes(q) ||
-        normSearchVal(c.project).includes(q) ||
-        normSearchVal(c.projectType).includes(q)
-      );
-    }
-
-    function getScopedProjectsForClient(c, query) {
-      const isVendor = ((c.entityType || 'client') === 'vendor');
-      let scoped = normalizeClientProjects(c);
-
-      const isClientNameOrPhoneMatch = Boolean(query) && (
-        normSearchVal(c.name).includes(query) ||
-        normSearchVal(c.phone).includes(query)
-      );
-      const isVendorMatch = Boolean(query) && isVendor && doesVendorEntityMatchQuery(c, query);
-
-      if (query) {
-        const matchingProjs = scoped.filter(p => isProjectSpecificMatch(p, query));
-        if (matchingProjs.length > 0) {
-          scoped = matchingProjs;
-        } else if (!isClientNameOrPhoneMatch && !isVendorMatch) {
-          scoped = [];
-        }
-      }
-
-      if (activeClientFilter === 'due') {
-        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due > 0);
-      } else if (activeClientFilter === 'paid') {
-        scoped = scoped.filter(p => computeSingleProjectMetrics(p, isVendor).due === 0);
-      }
-
-      return scoped;
-    }
     function getFirstTransactionDate(proj) {
       const txList = Array.isArray(proj && proj.history) ? proj.history : [];
       const datedTx = txList
@@ -3009,7 +3141,6 @@
       ];
       if (textFields.some(f => normSearchVal(f).includes(q))) return true;
 
-      // Evaluate by earliest transaction ("first lenden") date first; fallback to project date if no transactions
       const effectiveDate = getFirstTransactionDate(proj);
       if (doesDateMatchQuery(effectiveDate, q)) return true;
 
@@ -3063,6 +3194,28 @@
 
       return scoped;
     }
+
+    function renderClientCards() {
+      const container = document.getElementById('client-cards-container');
+      const countBadge = document.getElementById('searchCountBadge');
+      if (!container) return;
+
+      const query = normSearchVal(searchInput ? searchInput.value : '');
+
+      const filteredWithScope = [];
+      let totalMatchingProjects = 0;
+
+      farmData.forEach(c => {
+        const scopedProjects = getScopedProjectsForClient(c, query);
+        if (scopedProjects.length > 0) {
+          filteredWithScope.push({ client: c, scopedProjects });
+          totalMatchingProjects += scopedProjects.length;
+        }
+      });
+
+      if (countBadge) {
+        countBadge.innerText = totalMatchingProjects;
+      }
 
       if (filteredWithScope.length === 0) {
         container.innerHTML = `
@@ -3330,7 +3483,6 @@
 
       return `
         <div class="bg-white ${outerCardHighlight} rounded-2xl shadow-2xs overflow-hidden transition-all duration-200">
-          <!-- Main Card Header (No Client/Vendor badge; Phone below name & +নতুন প্রজেক্ট / ••• on right when expanded) -->
           <div onclick="toggleClientCard('${c.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition select-none">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl ${isVendor ? 'bg-violet-50 text-violet-600 border-violet-100' : 'bg-rose-50 text-rose-600 border-rose-100'} border flex items-center justify-center font-bold text-sm shrink-0">
@@ -3367,10 +3519,7 @@
             </div>
           </div>
 
-          <!-- Expanded Body (Full-width Summary + Project Cards) -->
           <div id="acc-client-${c.id}" class="${shouldAutoExpand ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/50 p-3.5 space-y-3">
-
-            <!-- Full-Width Summary Row -->
             <div class="grid grid-cols-3 gap-2 text-center text-xs w-full">
               <div class="bg-white px-2.5 py-2 rounded-xl border border-slate-200/80">
                 <span class="text-[9px] text-slate-400 font-bold uppercase block">মোট চুক্তি (${activeProjects.length})</span>
@@ -3386,7 +3535,6 @@
               </div>
             </div>
 
-            <!-- Project Cards -->
             <div class="space-y-2.5">
               ${projectCardsHtml}
             </div>
@@ -3876,38 +4024,6 @@
         });
       }
     });
-
-	async function unlockWithFingerprint() {
-	    try {
-	        if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
-	            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-	            if (!available) {
-	                showMessageModal("আপনার ডিভাইসে ফিঙ্গারপ্রিন্ট সেট করা নেই।");
-	                return;
-	            }
-	        }
-	
-	        const publicKey = {
-	            challenge: new Uint8Array([21, 31, 105, 78, 18, 45, 67, 89]),
-	            rp: { name: "DigitalKhata" },
-	            user: { id: new Uint8Array([1, 2, 3, 4]), name: "user@digitalkhata", displayName: "User" },
-	            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-	            timeout: 60000,
-	            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-	            attestation: "none"
-	        };
-	
-	        const credential = await navigator.credentials.create({ publicKey });
-	        if (credential) {
-	            const lockScreen = document.getElementById('pinLockScreen');
-	            if (lockScreen) {
-	                lockScreen.style.display = 'none';
-	            }
-	        }
-	    } catch (error) {
-	        console.log("Fingerprint cancelled", error);
-	    }
-	}
 	  
     window.openEditClientModal = function(clientId) {
 	    requestPasscodeAuth(() => {
@@ -4205,10 +4321,88 @@
 
         } else if (itemType === 'office_exp_edit') {
           databasePathRef.child('office_expenses').child(itemId).remove().then(() => closeActionModal());
+
         } else if (itemType === 'owner_tx_edit') {
           databasePathRef.child('owner_transactions').child(itemId).remove().then(() => closeActionModal());
         }
       });
+    };
+
+    window.pressKey = function(key, event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const digit = String(key || '').trim();
+      if (!/^[0-9]$/.test(digit)) return;
+
+      if (enteredPin.length < 4) {
+        enteredPin += digit;
+        const statusText = document.getElementById('pinStatusText');
+        if (statusText && enteredPin.length === 1) {
+          statusText.innerText = "PIN দিয়ে লগইন করুন";
+          statusText.classList.remove('text-rose-600');
+        }
+        updatePinDots();
+        if (enteredPin.length === 4) {
+          setTimeout(verifyPin, 120);
+        }
+      }
+    };
+
+    window.deleteKey = function(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (enteredPin.length > 0) {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+      }
+    };
+
+    window.unlockWithFingerprint = async function(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      try {
+        if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+          const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          if (!available) {
+            showMessageModal("আপনার ডিভাইসে ফিঙ্গারপ্রিন্ট সেট করা নেই। PIN ব্যবহার করুন।");
+            return;
+          }
+        }
+
+        if (!navigator.credentials || !navigator.credentials.create) {
+          showMessageModal("এই ব্রাউজারে ফিঙ্গারপ্রিন্ট সাপোর্ট নেই। PIN ব্যবহার করুন।");
+          return;
+        }
+
+        const publicKey = {
+          challenge: new Uint8Array([21, 31, 105, 78, 18, 45, 67, 89]),
+          rp: { name: "DigitalKhata" },
+          user: { id: new Uint8Array([1, 2, 3, 4]), name: "user@digitalkhata", displayName: "User" },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+          timeout: 60000,
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          attestation: "none"
+        };
+
+        const credential = await navigator.credentials.create({ publicKey });
+        if (credential) {
+          enteredPin = "";
+          updatePinDots();
+          const lockScreen = document.getElementById('pinLockScreen');
+          if (lockScreen) {
+            lockScreen.classList.add('hidden');
+            lockScreen.style.display = 'none';
+          }
+        }
+      } catch (error) {
+        console.log("Fingerprint cancelled or unavailable:", error);
+      }
     };
   </script>
 </body>
