@@ -701,7 +701,7 @@
       <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="relative flex-1 w-full flex items-center gap-2">
 		  <div class="relative flex-1">
-		    <input type="text" id="search-input" placeholder="ক্লায়েন্ট, মোবাইল, প্রজেক্ট বা ভেন্ডর" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-4 py-2 outline-none focus:border-rose-600 transition">
+		    <input type="text" id="search-input" placeholder="Client, Vendor, Project or Mobile No" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl pl-9 pr-4 py-2 outline-none focus:border-rose-600 transition">
 		    <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
 		  </div>
 		  <span id="searchCountBadge" class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold text-rose-600 bg-rose-50 rounded-full border border-rose-100 min-w-[28px] h-7 shadow-sm">0</span>
@@ -724,19 +724,19 @@
       <div id="journal-period-filter-bar" class="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2.5 no-print">
         <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
           <button type="button" onclick="setJournalPeriodMode('month')" id="j-mode-month" class="px-3 py-1 text-[11px] font-bold rounded-lg transition bg-rose-600 text-white shadow-2xs flex items-center gap-1 cursor-pointer">
-            <span>📅</span> <span>মাসিক</span>
+            <span>📅</span> <span>Monthly</span>
           </button>
           <button type="button" onclick="setJournalPeriodMode('year')" id="j-mode-year" class="px-3 py-1 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
-            <span>📆</span> <span>বার্ষিক</span>
+            <span>📆</span> <span>Yearly</span>
           </button>
           <button type="button" onclick="setJournalPeriodMode('all')" id="j-mode-all" class="px-3 py-1 text-[11px] font-bold rounded-lg transition text-slate-600 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
-            <span>🗂️</span> <span>সব</span>
+            <span>🗂️</span> <span>All</span>
           </button>
         </div>
 
         <div class="flex items-center gap-2">
           <div id="j-month-picker-wrap" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
-            <span class="text-[11px] font-bold text-slate-500">মাস:</span>
+            <span class="text-[11px] font-bold text-slate-500">Month:</span>
             <input type="month" id="journal-month-filter" class="bg-transparent text-rose-600 font-bold font-mono text-xs outline-none cursor-pointer">
           </div>
           <div id="j-year-picker-wrap" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl hidden">
@@ -744,7 +744,7 @@
             <select id="journal-year-filter" class="bg-transparent text-rose-600 font-bold font-mono text-xs outline-none cursor-pointer"></select>
           </div>
           <button type="button" onclick="resetJournalPeriodToCurrentMonth()" class="text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-xl transition cursor-pointer">
-            বর্তমান মাস
+            Current Month
           </button>
         </div>
       </div>
