@@ -2978,8 +2978,8 @@
         </span>`;
 
       const defaultCardBorder = isVendor
-        ? 'border border-purple-200 hover:border-purple-400'
-        : 'border border-rose-200 hover:border-rose-400';
+        ? 'border border-purple-200 hover:border-purple-500 hover:shadow-md'
+        : 'border border-rose-200 hover:border-rose-500 hover:shadow-md';
 
       const isClientNameOrPhoneMatch = Boolean(activeQuery) && (
         normSearchVal(c.name).includes(activeQuery) ||
@@ -3053,7 +3053,9 @@
 
         const projCardBorderClass = isProjMatched
           ? 'border border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
-          : 'border border-slate-200/90 hover:border-slate-300 bg-white';
+          : (isVendor
+              ? 'border border-slate-200/90 hover:border-purple-400 hover:shadow-sm bg-white'
+              : 'border border-slate-200/90 hover:border-rose-400 hover:shadow-sm bg-white');
 
         const projDueBadge = m.due > 0
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono hide-sensitive">বকেয়া: ৳${m.due.toLocaleString('en-IN')}</span>`
