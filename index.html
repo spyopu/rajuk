@@ -1362,6 +1362,37 @@
       }];
     }
 
+    function getComparableDateKey(dateStr) {
+      if (!dateStr) return '9999-12-31';
+      const parsed = parseDateComponents(String(dateStr).trim());
+      if (parsed && parsed.year && parsed.month) {
+        return `${parsed.year}-${parsed.month}-${parsed.day || '01'}`;
+      }
+      return String(dateStr).trim();
+    }
+
+    function getProjectChronologicalAnchorDate(proj) {
+      if (!proj) return '9999-12-31';
+      const historyList = Array.isArray(proj.history) ? proj.history : [];
+      const validTxDates = historyList
+        .map(t => (t && t.date ? String(t.date).trim() : ''))
+        .filter(Boolean)
+        .sort((a, b) => getComparableDateKey(a).localeCompare(getComparableDateKey(b)));
+
+      if (validTxDates.length > 0) {
+        return getComparableDateKey(validTxDates[0]);
+      }
+      if (proj.date && String(proj.date).trim()) {
+        return getComparableDateKey(String(proj.date).trim());
+      }
+      return '9999-12-31';
+    }
+
+    function getProjectSerialNumber(proj) {
+      const codeMatch = String((proj && proj.code) || '').match(/^P-(\d+)$/i);
+      return codeMatch ? parseInt(codeMatch[1], 10) : 0;
+    }
+
     function parseProjectTimestamp(p) {
       if (p && typeof p.createdAt === 'number' && !isNaN(p.createdAt)) return p.createdAt;
       const idStr = String((p && p.id) || '');
@@ -1369,10 +1400,11 @@
       return match ? parseInt(match[1], 10) : 0;
     }
 
+    // Assign P-1, P-2, ... chronologically by first lenden date (earliest -> latest)
     function sortAndReindexProjects(projectsList) {
       const sorted = [...projectsList].sort((a, b) => {
-        const da = a.date || '9999-12-31';
-        const db = b.date || '9999-12-31';
+        const da = getProjectChronologicalAnchorDate(a);
+        const db = getProjectChronologicalAnchorDate(b);
         if (da !== db) return da.localeCompare(db);
         const ta = parseProjectTimestamp(a);
         const tb = parseProjectTimestamp(b);
@@ -1563,26 +1595,8 @@
     // NORMALIZE CLIENT MULTI-PROJECT STRUCTURE
     // ==========================================
     function normalizeClientProjects(client) {
-      if (client.projects && Array.isArray(client.projects) && client.projects.length > 0) {
-        return client.projects.map((p, idx) => ({
-          id: p.id || `p_${idx + 1}`,
-          code: `P-${idx + 1}`,
-          name: p.name || client.project || `Project ${idx + 1}`,
-          projectType: p.projectType || client.projectType || '',
-          budget: parseFloat(p.budget) || 0,
-          date: p.date || client.date || todayLocalDateStr,
-          history: Array.isArray(p.history) ? p.history : (p.history ? Object.keys(p.history).map(k => ({ id: k, ...p.history[k] })) : [])
-        }));
-      }
-      return [{
-        id: 'p_legacy_1',
-        code: 'P-1',
-        name: client.project || 'Main Project',
-        projectType: client.projectType || '',
-        budget: parseFloat(client.budget) || 0,
-        date: client.date || todayLocalDateStr,
-        history: Array.isArray(client.history) ? client.history : []
-      }];
+      const rawProjects = extractRawProjectsFromRecord(client, client.id || 'legacy');
+      return sortAndReindexProjects(rawProjects);
     }
 
     function getAllClientTransactions(client) {
@@ -3152,9 +3166,12 @@
         </span>`;
 
       const displayProjects = [...activeProjects].sort((a, b) => {
-        const da = getFirstLendenDate(a) || a.date || '0000-00-00';
-        const db = getFirstLendenDate(b) || b.date || '0000-00-00';
+        const da = getProjectChronologicalAnchorDate(a);
+        const db = getProjectChronologicalAnchorDate(b);
         if (da !== db) return db.localeCompare(da);
+        const serialA = getProjectSerialNumber(a);
+        const serialB = getProjectSerialNumber(b);
+        if (serialA !== serialB) return serialB - serialA;
         const ta = parseProjectTimestamp(a);
         const tb = parseProjectTimestamp(b);
         if (ta !== tb) return tb - ta;
