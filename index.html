@@ -4229,5 +4229,54 @@
       });
     };
   </script>
+	
+<script>
+(function () {
+  // ১. Right-click বন্ধ করা
+  document.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+  });
+
+  // ২. View Source (Ctrl+U / Cmd+Option+U) এবং DevTools শর্টকাট বন্ধ করা
+  document.addEventListener("keydown", function (e) {
+    const key = e.key ? e.key.toLowerCase() : "";
+    const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+    // F12
+    if (e.key === "F12") {
+      e.preventDefault();
+      return false;
+    }
+
+    // Ctrl+U / Cmd+Option+U (View Source)
+    if ((isCtrlOrCmd && key === "u") || (e.metaKey && e.altKey && key === "u")) {
+      e.preventDefault();
+      return false;
+    }
+
+    // Ctrl+Shift+I / J / C / K বা Cmd+Option+I / J / C
+    if (
+      (isCtrlOrCmd && e.shiftKey && ["i", "j", "c", "k"].includes(key)) ||
+      (e.metaKey && e.altKey && ["i", "j", "c"].includes(key))
+    ) {
+      e.preventDefault();
+      return false;
+    }
+
+    // Ctrl+S / Cmd+S (Save Page)
+    if (isCtrlOrCmd && key === "s") {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  // ৩. টেক্সট সিলেক্ট ও কপি সীমিত করা (ইনপুট ও টেক্স এরিয়া বাদে)
+  document.addEventListener("selectstart", function (e) {
+    if (!e.target.closest("input, textarea, [contenteditable='true']")) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
 </body>
 </html>
